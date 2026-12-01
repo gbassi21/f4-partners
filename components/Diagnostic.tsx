@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { sendLead } from '@/lib/send';
-import { Counter, EASE } from './ui';
+import { Counter, CustomSelect, EASE } from './ui';
 
 const steps = [
   { key: 'Concentração', q: 'Como está distribuído o seu patrimônio financeiro hoje?', o: [['Concentrado em um único banco ou ativo', 0], ['Em 2 a 3 instituições, sem estratégia clara', 1], ['Diversificado, mas sem visão consolidada', 2], ['Diversificado e consolidado em uma visão única', 3]] },
@@ -11,6 +11,13 @@ const steps = [
   { key: 'Sucessão', q: 'Como está o planejamento sucessório da sua família?', o: [['Não há nenhum planejamento', 0], ['Apenas testamento ou seguro de vida', 1], ['Holding em estudo ou parcialmente implementada', 2], ['Holding, acordos e governança familiar definidos', 3]] },
   { key: 'Custos', q: 'Qual o seu nível de clareza sobre custos e conflitos de interesse?', o: [['Não sei quanto pago nem como o assessor é remunerado', 0], ['Sei parcialmente, mas há produtos com comissão ocultos', 1], ['Tenho clareza dos custos, mas há conflitos', 2], ['Consultoria fee-only, custos 100% transparentes', 3]] },
   { key: 'Liquidez', q: 'Seus objetivos e a liquidez estão alinhados ao seu horizonte?', o: [['Não tenho objetivos formalizados', 0], ['Tenho metas, mas sem reserva de liquidez definida', 1], ['Metas e reserva definidas, sem revisão periódica', 2], ['Política de investimentos formal e revisada anualmente', 3]] }
+] as const;
+
+const PATRIMONIO_OPTS = [
+  'US$ 100K – 500K',
+  'US$ 500K – 1M',
+  'US$ 1M – 5M',
+  'Acima de US$ 5M'
 ] as const;
 
 function profile(p: number): [string, string, string] {
@@ -24,6 +31,7 @@ export function Diagnostic() {
   const [ans, setAns] = useState<(number | null)[]>(Array(steps.length).fill(null));
   const [phase, setPhase] = useState<'quiz' | 'gate' | 'result'>('quiz');
   const [sending, setSending] = useState(false);
+
   const total = ans.reduce<number>((a, b) => a + (b ?? 0), 0);
   const pct = Math.round((total / (steps.length * 3)) * 100);
 
@@ -35,7 +43,8 @@ export function Diagnostic() {
     try {
       await sendLead({ subject: 'Novo lead — Diagnóstico 360°', nome: d.nome, email: d.email, whatsapp: d.whatsapp, patrimonio: d.patrimonio, score: `${pct}%`, respostas: steps.map((s, i) => `${s.key}: ${ans[i]}/3`).join(' | ') });
     } catch { /* não bloqueia o resultado */ }
-    setSending(false); setPhase('result');
+    setSending(false);
+    setPhase('result');
   }
 
   const [pname, ptext, plink] = profile(pct);
@@ -51,8 +60,7 @@ export function Diagnostic() {
             <h2 className="mb-8 text-2xl leading-tight md:text-4xl">{steps[cur].q}</h2>
             <div className="space-y-3" role="radiogroup" aria-label={steps[cur].q}>
               {steps[cur].o.map(([text, v]) => (
-                <button key={text} role="radio" aria-checked={ans[cur] === v} onClick={() => setAns(ans.map((a, i) => (i === cur ? v : a)))}
-                  className={`group flex min-h-14 w-full items-center gap-4 rounded-2xl border px-5 py-4 text-left transition active:scale-[.98] ${ans[cur] === v ? 'border-gold bg-gold/10' : 'border-line bg-[#0b1220] hover:border-gold/50'}`}>
+                <button key={text} role="radio" aria-checked={ans[cur] === v} onClick={() => setAns(ans.map((a, i) => (i === cur ? v : a)))} className={`group flex min-h-14 w-full items-center gap-4 rounded-2xl border px-5 py-4 text-left transition active:scale-[.98] cursor-pointer ${ans[cur] === v ? 'border-gold bg-gold/10' : 'border-line bg-[#0b1220] hover:border-gold/50'}`}>
                   <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs transition ${ans[cur] === v ? 'border-gold bg-gold text-obsidian' : 'border-line text-transparent'}`}>✓</span>{text}
                 </button>
               ))}
@@ -63,6 +71,7 @@ export function Diagnostic() {
             </div>
           </motion.div>
         )}
+
         {phase === 'gate' && (
           <motion.div key="gate" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
             <p className="eyebrow mb-3">Quase lá</p>
@@ -70,18 +79,24 @@ export function Diagnostic() {
             <p className="mb-8 text-sm text-muted">Informe seus dados. Um especialista poderá comentar o resultado com você. Tratamento conforme a <Link className="text-gold underline" href="/privacidade">Política de Privacidade (LGPD)</Link>.</p>
             <form onSubmit={submit} className="grid gap-5">
               <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
-              <div><label className="lbl" htmlFor="g-nome">Nome completo</label><input className="field" id="g-nome" name="nome" required autoComplete="name" /></div>
+              <div><label className="lbl" htmlFor="g-nome">Nome completo</label><input className="field" id="g-nome" name="nome" required autoComplete="name" placeholder="Seu nome completo" /></div>
               <div className="grid gap-5 md:grid-cols-2">
-                <div><label className="lbl" htmlFor="g-email">E-mail</label><input className="field" type="email" id="g-email" name="email" required autoComplete="email" /></div>
-                <div><label className="lbl" htmlFor="g-wa">WhatsApp</label><input className="field" type="tel" id="g-wa" name="whatsapp" required autoComplete="tel" /></div>
+                <div><label className="lbl" htmlFor="g-email">E-mail</label><input className="field" type="email" id="g-email" name="email" required autoComplete="email" placeholder="voce@exemplo.com" /></div>
+                <div><label className="lbl" htmlFor="g-wa">WhatsApp</label><input className="field" type="tel" id="g-wa" name="whatsapp" required autoComplete="tel" placeholder="(11) 99999-9999" /></div>
               </div>
-              <div><label className="lbl" htmlFor="g-pat">Faixa de patrimônio financeiro</label>
-                <select className="field" id="g-pat" name="patrimonio" required defaultValue=""><option value="" disabled>Selecione</option><option>US$ 100K – 500K</option><option>US$ 500K – 1M</option><option>US$ 1M – 5M</option><option>Acima de US$ 5M</option></select></div>
-              <label className="flex gap-3 text-sm text-muted"><input type="checkbox" required className="mt-1 accent-[#C9A86A]" />Concordo com o tratamento dos meus dados para contato, conforme a LGPD.</label>
+              <div>
+                <label className="lbl" htmlFor="g-pat">Faixa de patrimônio financeiro</label>
+                <CustomSelect id="g-pat" name="patrimonio" options={PATRIMONIO_OPTS} placeholder="Selecione a sua faixa" required />
+              </div>
+              <label className="flex cursor-pointer items-start gap-3 text-sm text-muted">
+                <input type="checkbox" required className="check-f4 mt-0.5" />
+                <span>Concordo com o tratamento dos meus dados para contato, conforme a LGPD.</span>
+              </label>
               <button className="btn btn-gold" disabled={sending}>{sending ? '…' : 'Ver meu resultado'}</button>
             </form>
           </motion.div>
         )}
+
         {phase === 'result' && (
           <motion.div key="res" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
             <p className="eyebrow mb-6">Seu resultado</p>
@@ -105,4 +120,4 @@ export function Diagnostic() {
       </AnimatePresence>
     </div>
   );
-}
+            }
