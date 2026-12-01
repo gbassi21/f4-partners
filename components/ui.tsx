@@ -11,14 +11,14 @@ export const EASE = [0.2, 0.7, 0.2, 1] as const;
 export const CURTAIN_EASE = [0.76, 0, 0.24, 1] as const;
 
 /**
- * Tela de abertura (Splash Curtain):
+ * Tela de abertura (Splash Dissolve):
  * - F entra pela esquerda (0.9s, delay 0.15s, -60px)
  * - 4 (diagonal + haste) desce de cima (0.9s, delay 0.45s, -70px)
- * - Sem zoom/pulso para frente; cortina sobe em 1750ms (0.9s, cubic-bezier(0.76, 0, 0.24, 1))
+ * - Em 1650ms faz transição suave da cor sólida (#070B14) para transparente (opacity 1 -> 0 em 0.85s)
  */
 export function IntroCurtain() {
   const reduce = useReducedMotion();
-  const [lifting, setLifting] = useState(false);
+  const [fading, setFading] = useState(false);
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
@@ -26,8 +26,8 @@ export function IntroCurtain() {
       setGone(true);
       return;
     }
-    const t1 = window.setTimeout(() => setLifting(true), 1750);
-    const t2 = window.setTimeout(() => setGone(true), 2700);
+    const t1 = window.setTimeout(() => setFading(true), 1650);
+    const t2 = window.setTimeout(() => setGone(true), 2600);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -39,11 +39,11 @@ export function IntroCurtain() {
   return (
     <motion.div
       aria-hidden="true"
-      initial={{ y: '0%' }}
-      animate={{ y: lifting ? '-100%' : '0%' }}
-      transition={{ duration: 0.9, ease: CURTAIN_EASE }}
-      className={`fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-[#070B14] border-b border-gold/25 ${
-        lifting ? 'pointer-events-none' : ''
+      initial={{ opacity: 1 }}
+      animate={{ opacity: fading ? 0 : 1 }}
+      transition={{ duration: 0.85, ease: EASE }}
+      className={`fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-[#070B14] ${
+        fading ? 'pointer-events-none' : ''
       }`}
     >
       {/* Geometria diagonal sutil na inclinação do 4 */}
@@ -324,4 +324,4 @@ export function Bars({ className = '' }: { className?: string }) {
         viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.07 }} />)}
     </div>
   );
-      }
+                                                                                                                                 }
