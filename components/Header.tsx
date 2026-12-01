@@ -40,7 +40,44 @@ export function Header() {
       <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500 ${scrolled || open ? 'glass shadow-[0_10px_40px_-20px_#000]' : 'border-b border-transparent'}`}>
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-5">
           <Link href="/" className="flex items-center gap-3" aria-label="F4 Partners — Início">
-            <span className="grid h-10 w-10 place-items-center rounded-xl border border-gold/50 bg-gold/5 font-heading font-bold text-gold">F4</span>
+            <span className="flex h-9 items-center justify-center rounded-lg border border-gold/35 bg-[#050810] px-2.5">
+              <svg className="h-5 w-auto shrink-0" viewBox="0 0 360 240" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="hdr-f4-light" x1="0" y1="0" x2="220" y2="240" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#D9D9D9" />
+                    <stop offset="55%" stopColor="#ECECEC" />
+                    <stop offset="100%" stopColor="#CFCFCF" />
+                  </linearGradient>
+                  <linearGradient id="hdr-f4-ft" x1="125" y1="12" x2="178" y2="30" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
+                    <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
+                    <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
+                  </linearGradient>
+                  <linearGradient id="hdr-f4-fm" x1="95" y1="108" x2="148" y2="126" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
+                    <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
+                    <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
+                  </linearGradient>
+                  <linearGradient id="hdr-f4-dark" x1="335" y1="19" x2="195" y2="190" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#454545" />
+                    <stop offset="55%" stopColor="#6E6E6E" />
+                    <stop offset="100%" stopColor="#858585" />
+                  </linearGradient>
+                  <linearGradient id="hdr-f4-sh" x1="284" y1="169" x2="316" y2="169" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#000000" stopOpacity={0} />
+                    <stop offset="100%" stopColor="#000000" stopOpacity={0.72} />
+                  </linearGradient>
+                </defs>
+                <path d="M0 0 H200 L158 42 H49 V96 H170 L128 138 H49 V240 H0 V0 Z" fill="url(#hdr-f4-light)" />
+                <polygon points="118,0 200,0 158,42 118,42" fill="url(#hdr-f4-ft)" />
+                <polygon points="88,96 170,96 128,138 88,138" fill="url(#hdr-f4-fm)" />
+                <polygon points="164,42 202,4 202,42" fill="#E8E8E8" />
+                <polygon points="134,138 172,100 172,138" fill="#E8E8E8" />
+                <path d="M296 19 H351 L234 149 H316 V190 H178 V142 L296 19 Z" fill="url(#hdr-f4-dark)" />
+                <rect x="284" y="149" width="32" height="41" fill="url(#hdr-f4-sh)" />
+                <polygon points="315,99 331,83 359,83 359,240 315,240" fill="url(#hdr-f4-light)" />
+              </svg>
+            </span>
             <span className="font-heading text-lg font-bold tracking-tight">F4 <span className="text-gold">Partners</span></span>
           </Link>
 
