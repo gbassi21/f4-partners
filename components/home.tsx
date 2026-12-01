@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useLang } from './LangProvider';
 import { Ambient, CtaBand, FeatureCard, ProcessLine, Section, SectionHead } from './blocks';
-import { Bars, Counter, Donut, Magnetic, Marquee, ParallaxImage, Reveal, RotatingBadge, SplitHeading, Sparkline, Spot, WordsLit } from './ui';
+import { Bars, Counter, Donut, F4Mark, Magnetic, Marquee, ParallaxImage, Reveal, RotatingBadge, SplitHeading, Sparkline, Spot, WordsLit } from './ui';
 import { solutions } from '@/lib/content';
 import { IMGS, img } from '@/lib/site';
 
@@ -194,7 +194,9 @@ export function Bento() {
           <div className="relative mx-auto mt-6 grid h-28 w-28 place-items-center" aria-hidden>
             <span className="absolute inset-0 animate-spin-slow rounded-full border border-dashed border-gold/40" />
             <span className="absolute inset-3 animate-spin-slow rounded-full border border-emerald/30" style={{ animationDirection: 'reverse' }} />
-            <span className="grid h-10 w-10 place-items-center rounded-full border border-gold/60 bg-obsidian font-heading text-xs font-bold text-gold">F4</span>
+            <span className="grid h-11 w-11 place-items-center rounded-full border border-gold/50 bg-obsidian">
+              <F4Mark idPrefix="bento-f4" className="h-3.5 w-auto" />
+            </span>
           </div>
         </Spot></Reveal>
         <Reveal delay={0.28} className="md:col-span-4"><Spot className="h-full p-8">
