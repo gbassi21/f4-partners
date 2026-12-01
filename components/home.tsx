@@ -48,25 +48,25 @@ export function HomeHero() {
           style={{ y, opacity: o }}
           className="relative mx-auto flex min-h-[calc(100svh-16px)] max-w-[1320px] flex-col justify-end px-6 pb-12 pt-36 sm:px-10 md:pb-16 lg:pb-20"
         >
-          <Reveal delay={1.8} y={36}>
+          <Reveal delay={1.65} y={32}>
             <p className="eyebrow mb-6">{t('hero.eyebrow', 'Multi Family Office independente · 100% fee-only')}</p>
           </Reveal>
 
           <SplitHeading
             as="h1"
-            delay={1.88}
+            delay={1.72}
             text={t('hero.title', 'Patrimônio protegido, decisões independentes.')}
             gold="protegido, independentes."
             className="max-w-4xl font-extrabold text-[clamp(2.5rem,6.4vw,6.25rem)] leading-[0.98] tracking-[-0.04em]"
           />
 
-          <Reveal delay={2.0} y={36}>
+          <Reveal delay={1.84} y={32}>
             <p className="mt-7 max-w-xl text-base leading-relaxed text-muted md:text-[18px]">
               {t('hero.subtitle', 'Estruturamos, protegemos e fazemos crescer o patrimônio de famílias empresárias, sem comissões e sem conflitos de interesse.')}
             </p>
           </Reveal>
 
-          <Reveal delay={2.08} y={36} className="mt-9 flex flex-wrap items-center gap-4">
+          <Reveal delay={1.92} y={32} className="mt-9 flex flex-wrap items-center gap-4">
             <Magnetic>
               <Link href="/diagnostico-360" className="btn btn-gold">
                 {t('hero.cta1', 'Faça o Diagnóstico 360°')} <span aria-hidden>→</span>
@@ -86,7 +86,7 @@ export function HomeHero() {
           <motion.div
             initial={{ opacity: 0, y: 36 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2.15, duration: 0.8, ease: EASE }}
+            transition={{ delay: 2.0, duration: 0.8, ease: EASE }}
             className="absolute bottom-14 right-8 hidden w-72 animate-float xl:block"
           >
             <div className="glass rounded-2xl p-5">
