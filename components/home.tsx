@@ -43,30 +43,30 @@ export function HomeHero() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/45 to-transparent" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-r from-[#070B14]/95 via-[#070B14]/55 to-transparent lg:via-[#070B14]/25" aria-hidden />
 
-        {/* Conteúdo alinhado à esquerda embaixo + entrada fade-up escalonada [200, 300, 400, 450, 500ms] */}
+        {/* Conteúdo alinhado à esquerda embaixo + entrada fade-up escalonada sincronizada com a subida da cortina */}
         <motion.div
           style={{ y, opacity: o }}
           className="relative mx-auto flex min-h-[calc(100svh-16px)] max-w-[1320px] flex-col justify-end px-6 pb-12 pt-36 sm:px-10 md:pb-16 lg:pb-20"
         >
-          <Reveal delay={0.2} y={40}>
+          <Reveal delay={2.15} y={36}>
             <p className="eyebrow mb-6">{t('hero.eyebrow', 'Multi Family Office independente · 100% fee-only')}</p>
           </Reveal>
 
           <SplitHeading
             as="h1"
-            delay={0.3}
+            delay={2.22}
             text={t('hero.title', 'Patrimônio protegido, decisões independentes.')}
-            gold="protegido,"
+            gold="protegido, independentes."
             className="max-w-4xl font-extrabold text-[clamp(2.5rem,6.4vw,6.25rem)] leading-[0.98] tracking-[-0.04em]"
           />
 
-          <Reveal delay={0.4} y={40}>
+          <Reveal delay={2.35} y={36}>
             <p className="mt-7 max-w-xl text-base leading-relaxed text-muted md:text-[18px]">
               {t('hero.subtitle', 'Estruturamos, protegemos e fazemos crescer o patrimônio de famílias empresárias, sem comissões e sem conflitos de interesse.')}
             </p>
           </Reveal>
 
-          <Reveal delay={0.45} y={40} className="mt-9 flex flex-wrap items-center gap-4">
+          <Reveal delay={2.42} y={36} className="mt-9 flex flex-wrap items-center gap-4">
             <Magnetic>
               <Link href="/diagnostico-360" className="btn btn-gold">
                 {t('hero.cta1', 'Faça o Diagnóstico 360°')} <span aria-hidden>→</span>
@@ -86,7 +86,7 @@ export function HomeHero() {
           <motion.div
             initial={{ opacity: 0, y: 36 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.8, ease: EASE }}
+            transition={{ delay: 2.5, duration: 0.8, ease: EASE }}
             className="absolute bottom-14 right-8 hidden w-72 animate-float xl:block"
           >
             <div className="glass rounded-2xl p-5">
