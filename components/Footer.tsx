@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useLang } from './LangProvider';
 import { solutions } from '@/lib/content';
 import { WHATSAPP } from '@/lib/site';
+import { F4Mark } from './ui';
 
 const solKeys = ['nav.sol1', 'nav.sol2', 'nav.sol3', 'nav.sol4'];
 
@@ -16,53 +17,21 @@ export function Footer() {
           <div className="absolute -right-20 -bottom-24 h-[140%] w-[32%] rotate-[28deg] bg-gradient-to-t from-gold/[0.06] via-gold/[0.02] to-transparent" />
         </div>
 
-        <div aria-hidden className="pointer-events-none absolute -bottom-10 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-heading text-[20vw] font-bold leading-none text-white/[0.025]">
-          F4 PARTNERS
+        <div aria-hidden className="pointer-events-none absolute -bottom-10 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-heading text-[20vw] font-bold leading-none text-white/[0.02]">
+          PARTNERS
         </div>
 
         <div className="relative mx-auto grid max-w-[1320px] gap-12 px-6 py-20 sm:px-10 md:grid-cols-4">
           <div className="md:col-span-2">
-            <Link href="/" className="inline-flex items-center gap-3.5" aria-label="F4 Partners — Início">
-              <span className="flex h-10 items-center justify-center rounded-lg border border-gold/35 bg-[#070B14] px-2.5">
-                <svg className="h-5 w-auto shrink-0" viewBox="0 0 360 240" fill="none" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="ftr-f4-light" x1="0" y1="0" x2="220" y2="240" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#D9D9D9" />
-                      <stop offset="55%" stopColor="#ECECEC" />
-                      <stop offset="100%" stopColor="#CFCFCF" />
-                    </linearGradient>
-                    <linearGradient id="ftr-f4-ft" x1="125" y1="12" x2="178" y2="30" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
-                      <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
-                      <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
-                    </linearGradient>
-                    <linearGradient id="ftr-f4-fm" x1="95" y1="108" x2="148" y2="126" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
-                      <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
-                      <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
-                    </linearGradient>
-                    <linearGradient id="ftr-f4-dark" x1="335" y1="19" x2="195" y2="190" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#454545" />
-                      <stop offset="55%" stopColor="#6E6E6E" />
-                      <stop offset="100%" stopColor="#858585" />
-                    </linearGradient>
-                    <linearGradient id="ftr-f4-sh" x1="284" y1="169" x2="316" y2="169" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#000000" stopOpacity={0} />
-                      <stop offset="100%" stopColor="#000000" stopOpacity={0.72} />
-                    </linearGradient>
-                  </defs>
-                  <path d="M0 0 H200 L158 42 H49 V96 H170 L128 138 H49 V240 H0 V0 Z" fill="url(#ftr-f4-light)" />
-                  <polygon points="118,0 200,0 158,42 118,42" fill="url(#ftr-f4-ft)" />
-                  <polygon points="88,96 170,96 128,138 88,138" fill="url(#ftr-f4-fm)" />
-                  <polygon points="164,42 202,4 202,42" fill="#E8E8E8" />
-                  <polygon points="134,138 172,100 172,138" fill="#E8E8E8" />
-                  <path d="M296 19 H351 L234 149 H316 V190 H178 V142 L296 19 Z" fill="url(#ftr-f4-dark)" />
-                  <rect x="284" y="149" width="32" height="41" fill="url(#ftr-f4-sh)" />
-                  <polygon points="315,99 331,83 359,83 359,240 315,240" fill="url(#ftr-f4-light)" />
-                </svg>
-              </span>
-              <span className="font-heading text-2xl font-bold">
-                F4 <span className="text-gold">Partners</span>
+            {/* Assinatura unificada no rodapé: Símbolo oficial F4 (sem caixa, sem repetir texto F4) + Partners */}
+            <Link
+              href="/"
+              className="inline-flex items-center gap-3 transition-opacity hover:opacity-85"
+              aria-label="F4 Partners — Início"
+            >
+              <F4Mark idPrefix="ftr-f4" className="h-[24px] w-auto" />
+              <span className="translate-y-[1px] font-heading text-[26px] font-semibold leading-none tracking-[-0.02em] text-gold">
+                Partners
               </span>
             </Link>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-muted">
@@ -113,4 +82,4 @@ export function Footer() {
       </footer>
     </div>
   );
-                        }
+            }
