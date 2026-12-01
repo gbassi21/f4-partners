@@ -116,19 +116,27 @@ export function ProcessLine({ steps }: { steps: [string, string][] }) {
   const scaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
   return (
     <div ref={ref} className="relative max-w-3xl">
-      <div className="absolute bottom-2 left-[19px] top-2 w-px bg-line" />
-      <motion.div style={{ scaleY }} className="absolute bottom-2 left-[19px] top-2 w-px origin-top bg-gradient-to-b from-gold-light to-gold" />
-      <ol className="space-y-12">
+      <div className="absolute left-[21.5px] top-5 bottom-5 w-px bg-line" />
+      <motion.div style={{ scaleY }} className="absolute left-[21.5px] top-5 bottom-5 w-px origin-top bg-gradient-to-b from-gold-light to-gold" />
+      <ol className="list-none m-0 p-0 relative space-y-12">
         {steps.map(([t, d], i) => (
-          <li key={t} className="relative pl-16">
-            <Reveal>
-              <span className="absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full border border-gold/50 bg-obsidian font-heading text-sm text-gold">0{i + 1}</span>
+          <li key={t} className="relative flex items-start gap-6">
+            <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/45 bg-obsidian font-heading text-xs font-semibold leading-none text-gold">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: i * 0.06, ease: EASE }}
+              className="pt-1.5"
+            >
               <h3 className="mb-2 text-xl">{t}</h3>
               <p className="leading-relaxed text-muted">{d}</p>
-            </Reveal>
+            </motion.div>
           </li>
         ))}
       </ol>
     </div>
   );
-}
+                                                                                                      }
