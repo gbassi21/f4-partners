@@ -182,17 +182,18 @@ export function Reveal({ children, delay = 0, y = 72, className = '' }: { childr
 /** Título com palavras subindo e ênfase em palavra-chave dourada. */
 export function SplitHeading({ text, as = 'h2', className = '', delay = 0, gold }: { text: string; as?: 'h1' | 'h2' | 'h3'; className?: string; delay?: number; gold?: string }) {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLHeadingElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.12 });
   const Tag = as;
   const words = text.split(' ');
   return (
-    <Tag aria-label={text} className={className}>
+    <Tag ref={ref} aria-label={text} className={className}>
       {words.map((w, i) => (
         <span key={i} aria-hidden className="inline-block overflow-hidden align-bottom pb-[.14em] -mb-[.14em] mr-[.26em]">
           <motion.span
             className={`inline-block ${gold && gold.split(' ').includes(w) ? 'text-gold' : ''}`}
             initial={reduce ? false : { y: '105%' }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true, amount: 0.12 }}
+            animate={reduce || inView ? { y: 0 } : { y: '105%' }}
             transition={{ duration: 0.65, ease: EASE, delay: delay + Math.min(i, 12) * 0.045 }}
           >
             {w}
@@ -329,4 +330,4 @@ export function Bars({ className = '' }: { className?: string }) {
         viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.07 }} />)}
     </div>
   );
-      }
+                 }
