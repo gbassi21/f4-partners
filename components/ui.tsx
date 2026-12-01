@@ -8,35 +8,15 @@ import { img, WHATSAPP } from '@/lib/site';
 
 /** Curva padrão do guia de animações: cubic-bezier(0.2, 0.7, 0.2, 1) */
 export const EASE = [0.2, 0.7, 0.2, 1] as const;
-export const SMOOTH_DISSOLVE = [0.22, 1, 0.36, 1] as const;
-
-let introDone = false;
-
-/** Hook para sincronizar a entrada do Hero exatamente quando o dissolve lento começa. */
-export function useIntroReady() {
-  const reduce = useReducedMotion();
-  const [ready, setReady] = useState(() => introDone);
-
-  useEffect(() => {
-    if (reduce || introDone) {
-      setReady(true);
-      return;
-    }
-    const onReady = () => setReady(true);
-    window.addEventListener('f4:intro-ready', onReady);
-    return () => window.removeEventListener('f4:intro-ready', onReady);
-  }, [reduce]);
-
-  return !!reduce || ready;
-}
+export const VEIL_EASE = [0.33, 0, 0.2, 1] as const;
 
 /**
- * Tela de abertura (Splash Dissolve Cadenciado + Sincronizado com Load):
- * - F entra pela esquerda (1.25s, delay 0.25s)
- * - 4 desce de cima (1.25s, delay 0.75s)
- * - Aguarda montagem completa (mín. 3000ms) + carregamento completo da janela (window load, teto de segurança 4300ms)
- *   para que fontes, scripts e o globo WebGL já estejam aquecidos antes de liberar a tela
- * - Faz dissolve lento e contínuo de 1.85s da cor sólida (#070B14) para transparente
+ * Tela de abertura (Splash -> Véu Transparente sobre a Hero já pronta):
+ * 1. F entra pela esquerda (1.2s, delay 0.2s) e 4 desce de cima (1.2s, delay 0.7s).
+ * 2. Enquanto a tela sólida (#070B14) segura a visão (mín. 2850ms + window.load completo),
+ *    toda a Hero (textos, botões, card e globo 3D) já está 100% renderizada e pronta atrás.
+ * 3. Ao iniciar a abertura, o fundo sólido vai ficando transparente lentamente (2.4s),
+ *    revelando imediatamente a Hero pronta por baixo desde o primeiro instante do fade.
  */
 export function IntroCurtain() {
   const reduce = useReducedMotion();
@@ -45,8 +25,6 @@ export function IntroCurtain() {
 
   useEffect(() => {
     if (reduce) {
-      introDone = true;
-      window.dispatchEvent(new Event('f4:intro-ready'));
       setGone(true);
       return;
     }
@@ -59,13 +37,10 @@ export function IntroCurtain() {
     const startDissolve = () => {
       if (started) return;
       started = true;
-      // Duplo rAF garante que qualquer pintura pesada nos bastidores já estabilizou antes do fade
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          introDone = true;
           setFading(true);
-          window.dispatchEvent(new Event('f4:intro-ready'));
-          unmountTimer = window.setTimeout(() => setGone(true), 1950);
+          unmountTimer = window.setTimeout(() => setGone(true), 2550);
         });
       });
     };
@@ -86,14 +61,13 @@ export function IntroCurtain() {
     const minTimer = window.setTimeout(() => {
       minTimeReached = true;
       tryStart();
-    }, 3000);
+    }, 2850);
 
-    // Teto de segurança caso alguma conexão externa demore demais
     const maxTimer = window.setTimeout(() => {
       pageLoaded = true;
       minTimeReached = true;
       startDissolve();
-    }, 4300);
+    }, 4200);
 
     return () => {
       window.removeEventListener('load', onLoad);
@@ -110,7 +84,7 @@ export function IntroCurtain() {
       aria-hidden="true"
       initial={{ opacity: 1 }}
       animate={{ opacity: fading ? 0 : 1 }}
-      transition={{ duration: 1.85, ease: SMOOTH_DISSOLVE }}
+      transition={{ duration: 2.4, ease: VEIL_EASE }}
       className={`fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-[#070B14] will-change-[opacity] ${
         fading ? 'pointer-events-none' : ''
       }`}
@@ -121,7 +95,12 @@ export function IntroCurtain() {
         <div className="absolute left-[12%] -bottom-24 h-[120%] w-[20%] rotate-[28deg] border-r border-gold/10 bg-gradient-to-t from-white/[0.025] to-transparent" />
       </div>
 
-      <div className="relative flex flex-col items-center gap-6">
+      {/* Marca central dissolve suavemente um pouco antes do véu terminar para não sobrepor o H1 da Hero */}
+      <motion.div
+        animate={{ opacity: fading ? 0 : 1 }}
+        transition={{ duration: 1.0, ease: EASE }}
+        className="relative flex flex-col items-center gap-6"
+      >
         <svg className="h-20 w-auto sm:h-24" viewBox="0 0 360 240" fill="none">
           <defs>
             <linearGradient id="sp-f4-light" x1="0" y1="0" x2="220" y2="240" gradientUnits="userSpaceOnUse">
@@ -150,11 +129,11 @@ export function IntroCurtain() {
             </linearGradient>
           </defs>
 
-          {/* Parte 1: F entra pela esquerda (-60px, 1.25s, delay 0.25s) */}
+          {/* Parte 1: F entra pela esquerda (-60px, 1.2s, delay 0.2s) */}
           <motion.g
             initial={{ opacity: 0, x: -60 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1.25, delay: 0.25, ease: EASE }}
+            transition={{ duration: 1.2, delay: 0.2, ease: EASE }}
           >
             <path d="M0 0 H200 L158 42 H49 V96 H170 L128 138 H49 V240 H0 V0 Z" fill="url(#sp-f4-light)" />
             <polygon points="118,0 200,0 158,42 118,42" fill="url(#sp-f4-ft)" />
@@ -163,11 +142,11 @@ export function IntroCurtain() {
             <polygon points="134,138 172,100 172,138" fill="#E8E8E8" />
           </motion.g>
 
-          {/* Parte 2: Haste diagonal e vertical do 4 descem de cima (-70px, 1.25s, delay 0.75s) */}
+          {/* Parte 2: Haste diagonal e vertical do 4 descem de cima (-70px, 1.2s, delay 0.7s) */}
           <motion.g
             initial={{ opacity: 0, y: -70 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.25, delay: 0.75, ease: EASE }}
+            transition={{ duration: 1.2, delay: 0.7, ease: EASE }}
           >
             <path d="M296 19 H351 L234 149 H316 V190 H178 V142 L296 19 Z" fill="url(#sp-f4-dark)" />
             <rect x="284" y="149" width="32" height="41" fill="url(#sp-f4-sh)" />
@@ -178,7 +157,7 @@ export function IntroCurtain() {
         <motion.span
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, delay: 1.35, ease: EASE }}
+          transition={{ duration: 0.85, delay: 1.3, ease: EASE }}
           className="font-heading text-xs font-semibold uppercase tracking-[0.28em] text-gold/90"
         >
           F4 Partners &bull; Multi Family Office
@@ -189,11 +168,11 @@ export function IntroCurtain() {
           <motion.div
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 2.6, delay: 0.3, ease: EASE }}
+            transition={{ duration: 2.45, delay: 0.25, ease: EASE }}
             className="h-full w-full origin-left bg-gradient-to-r from-gold/40 via-gold to-gold-light"
           />
         </div>
-      </div>
+      </motion.div>
     </motion.div>
   );
 }
@@ -241,25 +220,20 @@ export function Reveal({
   children,
   delay = 0,
   y = 72,
-  active = true,
   className = ''
 }: {
   children: ReactNode;
   delay?: number;
   y?: number;
-  active?: boolean;
   className?: string;
 }) {
   const reduce = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.12 });
-  const show = !!reduce || (active && inView);
   return (
     <motion.div
-      ref={ref}
       className={className}
       initial={reduce ? false : { opacity: 0, y }}
-      animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.55, ease: EASE, delay }}
     >
       {children}
@@ -273,20 +247,17 @@ export function SplitHeading({
   as = 'h2',
   className = '',
   delay = 0,
-  gold,
-  active = true
+  gold
 }: {
   text: string;
   as?: 'h1' | 'h2' | 'h3';
   className?: string;
   delay?: number;
   gold?: string;
-  active?: boolean;
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLHeadingElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.12 });
-  const show = !!reduce || (active && inView);
   const Tag = as;
   const words = text.split(' ');
   return (
@@ -296,8 +267,8 @@ export function SplitHeading({
           <motion.span
             className={`inline-block ${gold && gold.split(' ').includes(w) ? 'text-gold' : ''}`}
             initial={reduce ? false : { y: '105%' }}
-            animate={show ? { y: 0 } : { y: '105%' }}
-            transition={{ duration: 0.7, ease: EASE, delay: delay + Math.min(i, 12) * 0.045 }}
+            animate={reduce || inView ? { y: 0 } : { y: '105%' }}
+            transition={{ duration: 0.65, ease: EASE, delay: delay + Math.min(i, 12) * 0.045 }}
           >
             {w}
           </motion.span>
@@ -433,4 +404,4 @@ export function Bars({ className = '' }: { className?: string }) {
         viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.07 }} />)}
     </div>
   );
-                }
+}
