@@ -17,40 +17,99 @@ export function HomeHero() {
   const reduce = !!useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '-16%']);
-  const o = useTransform(scrollYProgress, [0, 0.9], [1, 0.2]);
-  const sceneY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  return (
-    <section ref={ref} className="grain relative min-h-[100svh] overflow-hidden">
-      <Ambient intense />
-      <motion.div style={{ y: sceneY }} className="pointer-events-none absolute inset-0 opacity-60 lg:left-[28%] lg:opacity-100"><Scene still={reduce} /></motion.div>
-      <div className="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/60 to-transparent lg:via-obsidian/30" aria-hidden />
-      <motion.div style={{ y, opacity: o }} className="relative mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-center px-5 pb-24 pt-32">
-        <Reveal><p className="eyebrow mb-7">{t('hero.eyebrow', 'Multi Family Office independente · 100% fee-only')}</p></Reveal>
-        <SplitHeading as="h1" text={t('hero.title', 'Patrimônio protegido, decisões independentes.')} gold="protegido, independentes." className="max-w-3xl text-[clamp(2.6rem,7vw,6rem)] leading-[1.02]" />
-        <Reveal delay={0.4}><p className="mt-8 max-w-xl text-lg leading-relaxed text-muted">{t('hero.subtitle', 'Estruturamos, protegemos e fazemos crescer o patrimônio de famílias empresárias, sem comissões e sem conflitos de interesse.')}</p></Reveal>
-        <Reveal delay={0.55} className="mt-10 flex flex-wrap gap-4">
-          <Magnetic><Link href="/diagnostico-360" className="btn btn-gold">{t('hero.cta1', 'Faça o Diagnóstico 360°')} <span aria-hidden>→</span></Link></Magnetic>
-          <Magnetic><Link href="/solucoes" className="btn btn-ghost">{t('hero.cta2', 'Conheça as soluções')}</Link></Magnetic>
-        </Reveal>
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '-12%']);
+  const o = useTransform(scrollYProgress, [0, 0.9], [1, 0.25]);
+  const sceneY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
 
-        <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1, duration: 1.1, ease: EASE }} className="absolute bottom-24 right-5 hidden w-72 animate-float lg:block">
-          <div className="glass rounded-2xl p-5">
-            <div className="mb-3 flex items-center justify-between text-xs text-muted"><span>Alocação (exemplo ilustrativo)</span><span className="rounded-full bg-emerald/15 px-2 py-0.5 text-emerald">visão única</span></div>
-            <div className="flex items-center gap-5">
-              <Donut className="h-24 w-24" values={[[38, '#C9A86A'], [27, '#10B981'], [20, '#94A3B8'], [15, '#1d3a8a']]} />
-              <ul className="space-y-1.5 text-xs text-muted">
-                {[['USD', '#C9A86A'], ['EUR', '#10B981'], ['CHF', '#94A3B8'], ['BRL', '#3b5bd0']].map(([n, c]) => <li key={n} className="flex items-center gap-2"><i className="h-2 w-2 rounded-full" style={{ background: c }} />{n}</li>)}
-              </ul>
+  return (
+    <div className="p-2">
+      <section
+        id="home-hero"
+        ref={ref}
+        className="grain relative min-h-[calc(100svh-16px)] overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#090F1D]"
+      >
+        <Ambient intense />
+
+        {/* Faixas diagonais geométricas na inclinação da haste do 4 (sem brilho/neon) */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-24 -top-24 h-[140%] w-[36%] rotate-[28deg] bg-gradient-to-b from-gold/[0.06] via-gold/[0.02] to-transparent" />
+          <div className="absolute right-[18%] -top-32 h-[140%] w-[16%] rotate-[28deg] border-l border-white/[0.04] bg-gradient-to-b from-white/[0.02] to-transparent" />
+        </div>
+
+        {/* Globo 3D contido na moldura arredondada */}
+        <motion.div style={{ y: sceneY }} className="pointer-events-none absolute inset-0 top-10 opacity-60 lg:left-[28%] lg:opacity-100">
+          <Scene still={reduce} />
+        </motion.div>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/45 to-transparent" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#070B14]/95 via-[#070B14]/55 to-transparent lg:via-[#070B14]/25" aria-hidden />
+
+        {/* Conteúdo alinhado à esquerda embaixo + entrada fade-up escalonada [200, 300, 400, 450, 500ms] */}
+        <motion.div
+          style={{ y, opacity: o }}
+          className="relative mx-auto flex min-h-[calc(100svh-16px)] max-w-[1320px] flex-col justify-end px-6 pb-12 pt-36 sm:px-10 md:pb-16 lg:pb-20"
+        >
+          <Reveal delay={0.2} y={40}>
+            <p className="eyebrow mb-6">{t('hero.eyebrow', 'Multi Family Office independente · 100% fee-only')}</p>
+          </Reveal>
+
+          <SplitHeading
+            as="h1"
+            delay={0.3}
+            text={t('hero.title', 'Patrimônio protegido, decisões independentes.')}
+            gold="protegido,"
+            className="max-w-4xl font-extrabold text-[clamp(2.5rem,6.4vw,6.25rem)] leading-[0.98] tracking-[-0.04em]"
+          />
+
+          <Reveal delay={0.4} y={40}>
+            <p className="mt-7 max-w-xl text-base leading-relaxed text-muted md:text-[18px]">
+              {t('hero.subtitle', 'Estruturamos, protegemos e fazemos crescer o patrimônio de famílias empresárias, sem comissões e sem conflitos de interesse.')}
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.45} y={40} className="mt-9 flex flex-wrap items-center gap-4">
+            <Magnetic>
+              <Link href="/diagnostico-360" className="btn btn-gold">
+                {t('hero.cta1', 'Faça o Diagnóstico 360°')} <span aria-hidden>→</span>
+              </Link>
+            </Magnetic>
+            <Magnetic>
+              <Link href="/solucoes" className="btn btn-ghost">
+                {t('hero.cta2', 'Conheça as soluções')}
+              </Link>
+            </Magnetic>
+            <div className="ml-3 hidden md:block">
+              <RotatingBadge className="h-24 w-24" />
             </div>
-          </div>
+          </Reveal>
+
+          {/* Card flutuante de alocação */}
+          <motion.div
+            initial={{ opacity: 0, y: 36 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.8, ease: EASE }}
+            className="absolute bottom-14 right-8 hidden w-72 animate-float xl:block"
+          >
+            <div className="glass rounded-2xl p-5">
+              <div className="mb-3 flex items-center justify-between text-xs text-muted">
+                <span>Alocação (exemplo ilustrativo)</span>
+                <span className="rounded-full bg-emerald/15 px-2 py-0.5 text-emerald">visão única</span>
+              </div>
+              <div className="flex items-center gap-5">
+                <Donut className="h-24 w-24" values={[[38, '#C9A86A'], [27, '#10B981'], [20, '#94A3B8'], [15, '#1d3a8a']]} />
+                <ul className="space-y-1.5 text-xs text-muted">
+                  {[['USD', '#C9A86A'], ['EUR', '#10B981'], ['CHF', '#94A3B8'], ['BRL', '#3b5bd0']].map(([n, c]) => (
+                    <li key={n} className="flex items-center gap-2">
+                      <i className="h-2 w-2 rounded-full" style={{ background: c }} />
+                      {n}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </motion.div>
         </motion.div>
-        <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.4, duration: 1, ease: EASE }} className="absolute bottom-10 left-5 hidden md:block">
-          <RotatingBadge className="h-28 w-28" />
-        </motion.div>
-      </motion.div>
-      <div aria-hidden className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 md:block"><span className="block h-12 w-px animate-pulse bg-gradient-to-b from-gold to-transparent" /></div>
-    </section>
+      </section>
+    </div>
   );
 }
 
@@ -58,9 +117,14 @@ const TICKER = ['USD · Dólar americano', 'EUR · Euro', 'CHF · Franco suíço
 
 export function Ticker() {
   return (
-    <div className="border-y border-line bg-surface/40 py-5">
+    <div className="mx-2 mt-2 rounded-2xl border border-line bg-surface/40 py-5">
       <Marquee>
-        {TICKER.map((x) => <span key={x} className="mx-8 flex items-center gap-8 whitespace-nowrap font-heading text-sm uppercase tracking-[.2em] text-muted">{x}<i className="h-1.5 w-1.5 rotate-45 bg-gold" /></span>)}
+        {TICKER.map((x) => (
+          <span key={x} className="mx-8 flex items-center gap-8 whitespace-nowrap font-heading text-sm uppercase tracking-[.2em] text-muted">
+            {x}
+            <i className="h-1.5 w-1.5 rotate-45 bg-gold" />
+          </span>
+        ))}
       </Marquee>
     </div>
   );
@@ -77,7 +141,7 @@ export function Stats() {
     <Section className="!py-16">
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-4">
         {items.map(([n, l], i) => (
-          <Reveal key={l} delay={i * 0.08} className="bg-obsidian p-8 md:p-10">
+          <Reveal key={l} delay={0.1 + i * 0.06} className="bg-obsidian p-8 md:p-10">
             <p className="font-heading text-4xl font-bold md:text-5xl">{n}</p>
             <p className="mt-3 text-sm text-muted">{l}</p>
           </Reveal>
@@ -90,9 +154,12 @@ type ReactNodeLike = React.ReactNode;
 
 export function Thesis() {
   return (
-    <Section className="!py-32">
-      <Reveal><p className="eyebrow mb-8">Nossa tese</p></Reveal>
-      <WordsLit className="max-w-5xl font-heading text-[clamp(1.8rem,4.4vw,3.8rem)] font-bold leading-[1.15] tracking-tight" text="Quem aconselha não deve ser pago para vender. Por isso a F4 não recebe comissões: apenas honorários, definidos em contrato com a sua família." />
+    <Section className="!py-28">
+      <Reveal delay={0.05}><p className="eyebrow mb-8">Nossa tese</p></Reveal>
+      <WordsLit
+        className="max-w-5xl font-heading text-[clamp(2rem,4.4vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.02em]"
+        text="Quem aconselha não deve ser pago para vender. Por isso a F4 não recebe comissões: apenas honorários, definidos em contrato com a sua família."
+      />
     </Section>
   );
 }
@@ -102,19 +169,19 @@ export function Bento() {
     <Section>
       <SectionHead eyebrow="Por que a F4" title="Alinhamento total com a sua família" sub="Em um mercado cheio de incentivos cruzados, a independência é o ativo mais valioso." />
       <div className="grid gap-5 md:grid-cols-6">
-        <Reveal className="md:col-span-4"><Spot className="h-full p-8">
+        <Reveal delay={0.1} className="md:col-span-4"><Spot className="h-full p-8">
           <span className="eyebrow">100% fee-only</span>
           <h3 className="mb-3 mt-3 max-w-md text-2xl">Remunerados somente pelo cliente</h3>
           <p className="max-w-md text-sm leading-relaxed text-muted">Sem comissões, rebates ou retrocessões. O que recomendamos nunca depende do que paga melhor para nós.</p>
           <Bars className="mt-8 h-32" />
         </Spot></Reveal>
-        <Reveal delay={0.1} className="md:col-span-2"><Spot className="h-full p-8">
+        <Reveal delay={0.16} className="md:col-span-2"><Spot className="h-full p-8">
           <span className="eyebrow">Visão consolidada</span>
           <h3 className="mb-3 mt-3 text-xl">Um só retrato</h3>
           <p className="text-sm leading-relaxed text-muted">Local e internacional, líquido e ilíquido, em uma leitura única.</p>
           <Sparkline className="mt-6 w-full" />
         </Spot></Reveal>
-        <Reveal delay={0.1} className="md:col-span-2"><Spot className="h-full p-8 flex flex-col justify-between">
+        <Reveal delay={0.22} className="md:col-span-2"><Spot className="h-full p-8 flex flex-col justify-between">
           <div>
             <span className="eyebrow">Arquitetura aberta</span>
             <h3 className="mb-3 mt-3 text-xl">Mérito, não acordo</h3>
@@ -126,7 +193,7 @@ export function Bento() {
             <span className="grid h-10 w-10 place-items-center rounded-full border border-gold/60 bg-obsidian font-heading text-xs font-bold text-gold">F4</span>
           </div>
         </Spot></Reveal>
-        <Reveal delay={0.2} className="md:col-span-4"><Spot className="h-full p-8">
+        <Reveal delay={0.28} className="md:col-span-4"><Spot className="h-full p-8">
           <span className="eyebrow">Governança fiduciária</span>
           <h3 className="mb-3 mt-3 max-w-md text-2xl">Lealdade documentada</h3>
           <p className="max-w-lg text-sm leading-relaxed text-muted">Política de investimentos, política de conflitos, atas de comitê e relatórios independentes. Tudo registrado e auditável pela família.</p>
@@ -147,8 +214,8 @@ export function SolutionsGrid() {
       <SectionHead eyebrow="Soluções" title="Uma estrutura completa em torno de você" />
       <div className="grid gap-5 md:grid-cols-2">
         {solutions.map((s, i) => (
-          <Reveal key={s.slug} delay={(i % 2) * 0.1}>
-            <Link href={`/solucoes/${s.slug}`} className="group relative block min-h-[300px] overflow-hidden rounded-3xl border border-line bg-surface p-8 transition-colors duration-500 hover:border-gold/40">
+          <Reveal key={s.slug} delay={0.1 + i * 0.06}>
+            <Link href={`/solucoes/${s.slug}`} className="group relative block min-h-[300px] overflow-hidden rounded-2xl border border-line bg-surface p-8 transition-colors duration-500 hover:border-gold/40">
               <Image src={img(s.image)} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover opacity-0 brightness-50 transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-50" />
               <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/70 to-transparent" />
               <div className="relative flex h-full min-h-[236px] flex-col justify-between">
@@ -189,7 +256,7 @@ export function BankerTeaser() {
         <ParallaxImage id={IMGS.tower} alt="Arquitetura de centro financeiro" aspect="aspect-[4/5]" open />
         <div>
           <SectionHead eyebrow="Para bankers e parceiros" title="Banker Portal: payout de 50% a 70%" sub="Bankers independentes e de instituições internacionais conectam clientes à F4 e contam com o Método MOC-F4 de acompanhamento. Você mantém o relacionamento; nós cuidamos da complexidade patrimonial." />
-          <Reveal><Magnetic><Link href="/bankers" className="btn btn-ghost">Conhecer o Banker Portal</Link></Magnetic></Reveal>
+          <Reveal delay={0.15}><Magnetic><Link href="/bankers" className="btn btn-ghost">Conhecer o Banker Portal</Link></Magnetic></Reveal>
         </div>
       </div>
     </Section>
