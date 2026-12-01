@@ -1,25 +1,85 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import {
   animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue
 } from 'framer-motion';
-import { img, WHATSAPP } from '@/lib/site';
+import { solutions } from '@/lib/content';
+import { img, IMGS, WHATSAPP } from '@/lib/site';
 
 /** Curva padrão do guia de animações: cubic-bezier(0.2, 0.7, 0.2, 1) */
 export const EASE = [0.2, 0.7, 0.2, 1] as const;
 export const VEIL_EASE = [0.33, 0, 0.2, 1] as const;
 
+const PREFETCH_ROUTES = [
+  '/sobre',
+  '/solucoes',
+  '/diagnostico-360',
+  '/bankers',
+  '/educacao',
+  '/insights',
+  '/contato',
+  '/acesso',
+  ...solutions.map((s) => `/solucoes/${s.slug}`)
+];
+
+function decodeImage(src: string): Promise<void> {
+  return new Promise((resolve) => {
+    if (!src) {
+      resolve();
+      return;
+    }
+    const im = new window.Image();
+    const done = () => resolve();
+    im.onload = () => {
+      if (typeof im.decode === 'function') {
+        im.decode().catch(() => {}).finally(done);
+      } else {
+        done();
+      }
+    };
+    im.onerror = done;
+    im.src = src;
+  });
+}
+
+function waitForGlobeCanvas(maxWaitMs = 2000): Promise<void> {
+  return new Promise((resolve) => {
+    const hero = document.getElementById('home-hero');
+    if (!hero) {
+      resolve();
+      return;
+    }
+    const start = performance.now();
+    const check = () => {
+      const canvas = hero.querySelector('canvas');
+      if (canvas || performance.now() - start >= maxWaitMs) {
+        // Aguarda 3 quadros extras para os gráficos 3D estabilizarem atrás da tela escura
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => resolve());
+          });
+        });
+      } else {
+        requestAnimationFrame(check);
+      }
+    };
+    check();
+  });
+}
+
 /**
- * Tela de abertura (Splash -> Véu Transparente sobre a Hero já pronta):
- * 1. F entra pela esquerda (1.2s, delay 0.2s) e 4 desce de cima (1.2s, delay 0.7s).
- * 2. Enquanto a tela sólida (#070B14) segura a visão (mín. 2850ms + window.load completo),
- *    toda a Hero (textos, botões, card e globo 3D) já está 100% renderizada e pronta atrás.
- * 3. Ao iniciar a abertura, o fundo sólido vai ficando transparente lentamente (2.4s),
- *    revelando imediatamente a Hero pronta por baixo desde o primeiro instante do fade.
+ * Tela de abertura com Sistema Real de Pré-Carregamento (0% -> 100%):
+ * - Aguarda documento completo, fontes tipográficas, aquecimento do globo 3D,
+ *   decodificação das fotos em segundo plano e pré-carregamento das páginas do menu.
+ * - Exibe barra e percentual reais até 100% e então dissolve suavemente para transparente (2.3s),
+ *   revelando a Hero já 100% pronta por baixo.
  */
 export function IntroCurtain() {
   const reduce = useReducedMotion();
+  const router = useRouter();
+  const [pct, setPct] = useState(0);
   const [fading, setFading] = useState(false);
   const [gone, setGone] = useState(false);
 
@@ -29,64 +89,125 @@ export function IntroCurtain() {
       return;
     }
 
+    let cancelled = false;
+    let targetPct = 8;
+    let currentPct = 0;
+    let tasksFinished = false;
     let minTimeReached = false;
-    let pageLoaded = document.readyState === 'complete';
-    let started = false;
+    let dissolveStarted = false;
     let unmountTimer: number | undefined;
-
-    const startDissolve = () => {
-      if (started) return;
-      started = true;
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setFading(true);
-          unmountTimer = window.setTimeout(() => setGone(true), 2550);
-        });
-      });
+    let holdTimer: number | undefined;
+    const bump = (val: number) => {
+      if (val > targetPct) targetPct = val;
     };
 
-    const tryStart = () => {
-      if (minTimeReached && pageLoaded) startDissolve();
+    const triggerFade = () => {
+      if (dissolveStarted || cancelled) return;
+      dissolveStarted = true;
+      setPct(100);
+      // Breve pausa de 220ms em 100% antes de iniciar a transparência suave
+      holdTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        setFading(true);
+        unmountTimer = window.setTimeout(() => {
+          if (!cancelled) setGone(true);
+        }, 2450);
+      }, 220);
     };
 
-    const onLoad = () => {
-      pageLoaded = true;
-      tryStart();
-    };
+    // Contador visual suave acompanhando o avanço real das etapas
+    const ticker = window.setInterval(() => {
+      if (cancelled || dissolveStarted) return;
+      const cap = tasksFinished && minTimeReached ? 100 : Math.min(96, targetPct);
+      if (currentPct < cap) {
+        const step = Math.max(1, Math.ceil((cap - currentPct) * 0.18));
+        currentPct = Math.min(cap, currentPct + step);
+        setPct(currentPct);
+      }
+      if (currentPct >= 100 && tasksFinished && minTimeReached) {
+        window.clearInterval(ticker);
+        triggerFade();
+      }
+    }, 40);
 
-    if (!pageLoaded) {
-      window.addEventListener('load', onLoad, { once: true });
-    }
-
+    // Tempo mínimo para o visitante apreciar toda a montagem da logo F4 sem pressa
     const minTimer = window.setTimeout(() => {
       minTimeReached = true;
-      tryStart();
-    }, 2850);
+      if (tasksFinished) bump(100);
+    }, 2800);
 
-    const maxTimer = window.setTimeout(() => {
-      pageLoaded = true;
+    // Teto máximo de segurança (5.2s) para nunca travar em conexões lentas
+    const safetyTimer = window.setTimeout(() => {
+      tasksFinished = true;
       minTimeReached = true;
-      startDissolve();
-    }, 4200);
+      bump(100);
+      triggerFade();
+    }, 5200);
+
+    // Pipeline real de pré-carregamento em etapas
+    (async () => {
+      // 1. Documento base e folha de estilos
+      if (document.readyState !== 'complete') {
+        await new Promise<void>((res) => window.addEventListener('load', () => res(), { once: true }));
+      }
+      if (cancelled) return;
+      bump(28);
+
+      // 2. Fontes tipográficas prontas
+      if (document.fonts?.ready) {
+        await document.fonts.ready.catch(() => {});
+      }
+      if (cancelled) return;
+      bump(46);
+
+      // 3. Pré-carregamento do código do Globo 3D e estabilização do canvas WebGL
+      await import('./HeroScene').catch(() => {});
+      await waitForGlobeCanvas(2000);
+      if (cancelled) return;
+      bump(72);
+
+      // 4. Pré-carregamento das rotas internas do menu para navegação instantânea
+      PREFETCH_ROUTES.forEach((route) => {
+        try {
+          router.prefetch(route);
+        } catch {
+          // Ignora falha silenciosa de prefetch
+        }
+      });
+      bump(84);
+
+      // 5. Download e decodificação em memória das imagens da página
+      const imageUrls = [img(IMGS.tower), ...solutions.map((s) => img(s.image))];
+      await Promise.allSettled(imageUrls.map((u) => decodeImage(u)));
+      if (cancelled) return;
+
+      tasksFinished = true;
+      if (minTimeReached) bump(100);
+    })();
 
     return () => {
-      window.removeEventListener('load', onLoad);
+      cancelled = true;
+      window.clearInterval(ticker);
       window.clearTimeout(minTimer);
-      window.clearTimeout(maxTimer);
+      window.clearTimeout(safetyTimer);
+      if (holdTimer) window.clearTimeout(holdTimer);
       if (unmountTimer) window.clearTimeout(unmountTimer);
     };
-  }, [reduce]);
+  }, [reduce, router]);
 
   if (gone) return null;
 
   return (
     <motion.div
       aria-hidden="true"
+      onWheel={(e) => {
+        if (!fading) e.preventDefault();
+      }}
       initial={{ opacity: 1 }}
       animate={{ opacity: fading ? 0 : 1 }}
-      transition={{ duration: 2.4, ease: VEIL_EASE }}
+      transition={{ duration: 2.35, ease: VEIL_EASE }}
       className={`fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-[#070B14] will-change-[opacity] ${
-        fading ? 'pointer-events-none' : ''
+        fading ? 'pointer-events-none' : 'touch-none'
       }`}
     >
       {/* Geometria diagonal sutil na inclinação do 4 */}
@@ -95,11 +216,11 @@ export function IntroCurtain() {
         <div className="absolute left-[12%] -bottom-24 h-[120%] w-[20%] rotate-[28deg] border-r border-gold/10 bg-gradient-to-t from-white/[0.025] to-transparent" />
       </div>
 
-      {/* Marca central dissolve suavemente um pouco antes do véu terminar para não sobrepor o H1 da Hero */}
+      {/* Marca central e barra de progresso real */}
       <motion.div
         animate={{ opacity: fading ? 0 : 1 }}
-        transition={{ duration: 1.0, ease: EASE }}
-        className="relative flex flex-col items-center gap-6"
+        transition={{ duration: 0.95, ease: EASE }}
+        className="relative flex flex-col items-center gap-5"
       >
         <svg className="h-20 w-auto sm:h-24" viewBox="0 0 360 240" fill="none">
           <defs>
@@ -129,7 +250,7 @@ export function IntroCurtain() {
             </linearGradient>
           </defs>
 
-          {/* Parte 1: F entra pela esquerda (-60px, 1.2s, delay 0.2s) */}
+          {/* Parte 1: F entra pela esquerda */}
           <motion.g
             initial={{ opacity: 0, x: -60 }}
             animate={{ opacity: 1, x: 0 }}
@@ -142,11 +263,11 @@ export function IntroCurtain() {
             <polygon points="134,138 172,100 172,138" fill="#E8E8E8" />
           </motion.g>
 
-          {/* Parte 2: Haste diagonal e vertical do 4 descem de cima (-70px, 1.2s, delay 0.7s) */}
+          {/* Parte 2: 4 desce de cima */}
           <motion.g
             initial={{ opacity: 0, y: -70 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2, delay: 0.7, ease: EASE }}
+            transition={{ duration: 1.2, delay: 0.65, ease: EASE }}
           >
             <path d="M296 19 H351 L234 149 H316 V190 H178 V142 L296 19 Z" fill="url(#sp-f4-dark)" />
             <rect x="284" y="149" width="32" height="41" fill="url(#sp-f4-sh)" />
@@ -155,23 +276,31 @@ export function IntroCurtain() {
         </svg>
 
         <motion.span
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, delay: 1.3, ease: EASE }}
+          transition={{ duration: 0.8, delay: 1.2, ease: EASE }}
           className="font-heading text-xs font-semibold uppercase tracking-[0.28em] text-gold/90"
         >
           F4 Partners &bull; Multi Family Office
         </motion.span>
 
-        {/* Fio de progresso sutil indicando preparo completo da cena */}
-        <div className="h-px w-36 overflow-hidden bg-white/10">
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 2.45, delay: 0.25, ease: EASE }}
-            className="h-full w-full origin-left bg-gradient-to-r from-gold/40 via-gold to-gold-light"
-          />
-        </div>
+        {/* Barra e percentual reais de pré-carregamento */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          className="flex w-44 flex-col items-center gap-2"
+        >
+          <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-gold-dark via-gold to-gold-light transition-[width] duration-150 ease-out"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <span className="font-mono text-[11px] tabular-nums tracking-widest text-muted">
+            {pct}%
+          </span>
+        </motion.div>
       </motion.div>
     </motion.div>
   );
@@ -215,7 +344,7 @@ export function FloatingWhatsApp() {
   );
 }
 
-/** Fade-up ao rolar: gatilho 12% do elemento visível, executa uma vez. */
+/** Entrada suave ao rolar: gatilho 12% do elemento visível, executa uma vez. */
 export function Reveal({
   children,
   delay = 0,
@@ -306,7 +435,7 @@ export function Magnetic({ children, strength = 0.25 }: { children: ReactNode; s
   return <motion.div ref={ref} style={{ x: sx, y: sy }} onMouseMove={move} onMouseLeave={() => { x.set(0); y.set(0); }} className="inline-block">{children}</motion.div>;
 }
 
-/** Card com spotlight sutil. */
+/** Card com brilho sutil. */
 export function Spot({ children, className = '', as: _as }: { children: ReactNode; className?: string; as?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const move = (e: MouseEvent) => {
@@ -340,7 +469,7 @@ export function Marquee({ children, reverse }: { children: ReactNode; reverse?: 
   );
 }
 
-/** Foto com parallax e abertura por clip-path conforme o scroll. */
+/** Foto com abertura suave conforme a rolagem. */
 export function ParallaxImage({ id, alt, className = '', priority, aspect = 'aspect-[4/5]', open }: { id: string; alt: string; className?: string; priority?: boolean; aspect?: string; open?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
@@ -404,4 +533,4 @@ export function Bars({ className = '' }: { className?: string }) {
         viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.07 }} />)}
     </div>
   );
-}
+                         }
