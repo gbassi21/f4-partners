@@ -4,22 +4,182 @@ import Image from 'next/image';
 import {
   animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue
 } from 'framer-motion';
-import { img } from '@/lib/site';
+import { img, WHATSAPP } from '@/lib/site';
 
-export const EASE = [0.22, 1, 0.36, 1] as const;
+/** Curva padrão do guia de animações: cubic-bezier(0.2, 0.7, 0.2, 1) */
+export const EASE = [0.2, 0.7, 0.2, 1] as const;
+export const CURTAIN_EASE = [0.76, 0, 0.24, 1] as const;
 
-/** Entrada com subida suave quando o bloco aparece. */
-export function Reveal({ children, delay = 0, y = 28, className = '' }: { children: ReactNode; delay?: number; y?: number; className?: string }) {
+/**
+ * Tela de abertura (Splash Curtain):
+ * - F entra pela esquerda (0.9s, delay 0.15s, -60px)
+ * - 4 (diagonal + haste) desce de cima (0.9s, delay 0.45s, -70px)
+ * - Pulso em 1500ms (escala até 1.2, 0.5s)
+ * - Cortina sobe para fora da tela em 2100ms (0.9s, cubic-bezier(0.76, 0, 0.24, 1))
+ */
+export function IntroCurtain() {
+  const reduce = useReducedMotion();
+  const [lifting, setLifting] = useState(false);
+  const [gone, setGone] = useState(false);
+
+  useEffect(() => {
+    if (reduce) {
+      setGone(true);
+      return;
+    }
+    const t1 = window.setTimeout(() => setLifting(true), 2100);
+    const t2 = window.setTimeout(() => setGone(true), 3050);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [reduce]);
+
+  if (gone) return null;
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={{ y: '0%' }}
+      animate={{ y: lifting ? '-100%' : '0%' }}
+      transition={{ duration: 0.9, ease: CURTAIN_EASE }}
+      className={`fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-[#070B14] border-b border-gold/25 ${
+        lifting ? 'pointer-events-none' : ''
+      }`}
+    >
+      {/* Geometria diagonal sutil na inclinação do 4 */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -right-24 -top-24 h-[140%] w-[36%] rotate-[28deg] bg-gradient-to-b from-gold/[0.08] via-gold/[0.03] to-transparent" />
+        <div className="absolute left-[12%] -bottom-24 h-[120%] w-[20%] rotate-[28deg] border-r border-gold/10 bg-gradient-to-t from-white/[0.025] to-transparent" />
+      </div>
+
+      {/* Pulso conjunto em 1500ms */}
+      <motion.div
+        animate={{ scale: [1, 1.18, 1] }}
+        transition={{ delay: 1.5, duration: 0.5, ease: EASE }}
+        className="relative flex flex-col items-center gap-5"
+      >
+        <svg className="h-20 w-auto sm:h-24" viewBox="0 0 360 240" fill="none">
+          <defs>
+            <linearGradient id="sp-f4-light" x1="0" y1="0" x2="220" y2="240" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#D9D9D9" />
+              <stop offset="55%" stopColor="#ECECEC" />
+              <stop offset="100%" stopColor="#CFCFCF" />
+            </linearGradient>
+            <linearGradient id="sp-f4-ft" x1="125" y1="12" x2="178" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
+              <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
+              <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
+            </linearGradient>
+            <linearGradient id="sp-f4-fm" x1="95" y1="108" x2="148" y2="126" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
+              <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
+              <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
+            </linearGradient>
+            <linearGradient id="sp-f4-dark" x1="335" y1="19" x2="195" y2="190" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#8F7340" />
+              <stop offset="55%" stopColor="#C9A86A" />
+              <stop offset="100%" stopColor="#DEC48F" />
+            </linearGradient>
+            <linearGradient id="sp-f4-sh" x1="284" y1="169" x2="316" y2="169" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#000000" stopOpacity={0} />
+              <stop offset="100%" stopColor="#000000" stopOpacity={0.72} />
+            </linearGradient>
+          </defs>
+
+          {/* Parte 1: F entra pela esquerda (-60px, 0.9s, delay 0.15s) */}
+          <motion.g
+            initial={{ opacity: 0, x: -60 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.9, delay: 0.15, ease: EASE }}
+          >
+            <path d="M0 0 H200 L158 42 H49 V96 H170 L128 138 H49 V240 H0 V0 Z" fill="url(#sp-f4-light)" />
+            <polygon points="118,0 200,0 158,42 118,42" fill="url(#sp-f4-ft)" />
+            <polygon points="88,96 170,96 128,138 88,138" fill="url(#sp-f4-fm)" />
+            <polygon points="164,42 202,4 202,42" fill="#E8E8E8" />
+            <polygon points="134,138 172,100 172,138" fill="#E8E8E8" />
+          </motion.g>
+
+          {/* Parte 2: Haste diagonal e vertical do 4 descem de cima (-70px, 0.9s, delay 0.45s) */}
+          <motion.g
+            initial={{ opacity: 0, y: -70 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.45, ease: EASE }}
+          >
+            <path d="M296 19 H351 L234 149 H316 V190 H178 V142 L296 19 Z" fill="url(#sp-f4-dark)" />
+            <rect x="284" y="149" width="32" height="41" fill="url(#sp-f4-sh)" />
+            <polygon points="315,99 331,83 359,83 359,240 315,240" fill="url(#sp-f4-light)" />
+          </motion.g>
+        </svg>
+
+        <motion.span
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.85, ease: EASE }}
+          className="font-heading text-xs font-semibold uppercase tracking-[0.28em] text-gold/90"
+        >
+          F4 Partners &bull; Multi Family Office
+        </motion.span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/**
+ * Botão Flutuante WhatsApp (#25D366):
+ * - Aparece após rolar metade da altura da tela
+ * - Repouso: círculo verde só com o ícone
+ * - Hover ou foco: expande em 0.45s revelando "Fale no WhatsApp"
+ */
+export function FloatingWhatsApp() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setVisible(window.scrollY > window.innerHeight * 0.5);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <a
+      href={`https://wa.me/${WHATSAPP}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Fale no WhatsApp"
+      className={`group fixed bottom-6 right-6 z-40 flex h-[52px] items-center rounded-full bg-[#25D366] px-[14px] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,0.55)] transition-all duration-[450ms] [transition-timing-function:cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-0.5 focus-visible:outline-white ${
+        visible ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-6 scale-90 opacity-0'
+      }`}
+    >
+      <svg className="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.98.58 3.82 1.58 5.38L2.5 22l4.76-1.06A9.96 9.96 0 0012.03 22C17.56 22 22 17.52 22 12S17.56 2 12.03 2zm5.82 14.18c-.24.68-1.42 1.3-1.96 1.38-.5.08-1.14.12-1.84-.12-.42-.14-.98-.32-1.68-.62-2.96-1.28-4.88-4.26-5.02-4.46-.14-.2-1.2-1.6-1.2-3.04 0-1.46.76-2.18 1.04-2.48.28-.3.6-.38.8-.38h.58c.18 0 .44-.08.68.52.24.6.84 2.06.92 2.22.08.16.12.34.02.54-.1.2-.14.34-.28.5-.14.16-.3.36-.42.48-.14.14-.3.3-.12.6.18.3.78 1.3 1.68 2.1 1.16 1.04 2.14 1.36 2.44 1.5.3.14.48.12.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.26.68-.16.28.1 1.78.84 2.08 1 .3.14.5.22.58.34.08.12.08.7-.16 1.38z" />
+      </svg>
+      <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-semibold opacity-0 transition-all duration-[450ms] [transition-timing-function:cubic-bezier(0.2,0.7,0.2,1)] group-hover:ml-2.5 group-hover:mr-1.5 group-hover:max-w-[160px] group-hover:opacity-100 group-focus-visible:ml-2.5 group-focus-visible:mr-1.5 group-focus-visible:max-w-[160px] group-focus-visible:opacity-100">
+        Fale no WhatsApp
+      </span>
+    </a>
+  );
+}
+
+/** Fade-up ao rolar: deslocamento ~80px, 450ms, gatilho 12% do elemento visível, executa uma vez. */
+export function Reveal({ children, delay = 0, y = 72, className = '' }: { children: ReactNode; delay?: number; y?: number; className?: string }) {
   const reduce = useReducedMotion();
   return (
-    <motion.div className={className} initial={reduce ? false : { opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.9, ease: EASE, delay }}>
+    <motion.div
+      className={className}
+      initial={reduce ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.5, ease: EASE, delay }}
+    >
       {children}
     </motion.div>
   );
 }
 
-/** Título com palavras subindo por trás de uma máscara. */
+/** Título com palavras subindo e ênfase em palavra-chave dourada. */
 export function SplitHeading({ text, as = 'h2', className = '', delay = 0, gold }: { text: string; as?: 'h1' | 'h2' | 'h3'; className?: string; delay?: number; gold?: string }) {
   const reduce = useReducedMotion();
   const Tag = as;
@@ -28,9 +188,13 @@ export function SplitHeading({ text, as = 'h2', className = '', delay = 0, gold 
     <Tag aria-label={text} className={className}>
       {words.map((w, i) => (
         <span key={i} aria-hidden className="inline-block overflow-hidden align-bottom pb-[.14em] -mb-[.14em] mr-[.26em]">
-          <motion.span className={`inline-block ${gold && gold.split(' ').includes(w) ? 'shine-text' : ''}`}
-            initial={reduce ? false : { y: '115%', rotate: 5 }} whileInView={{ y: 0, rotate: 0 }} viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 1.1, ease: EASE, delay: delay + Math.min(i, 12) * 0.06 }}>
+          <motion.span
+            className={`inline-block ${gold && gold.split(' ').includes(w) ? 'text-gold' : ''}`}
+            initial={reduce ? false : { y: '105%' }}
+            whileInView={{ y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.65, ease: EASE, delay: delay + Math.min(i, 12) * 0.045 }}
+          >
             {w}
           </motion.span>
         </span>
@@ -51,12 +215,12 @@ export function WordsLit({ text, className = '' }: { text: string; className?: s
   );
 }
 function LitWord({ children, progress, range }: { children: ReactNode; progress: MotionValue<number>; range: [number, number] }) {
-  const opacity = useTransform(progress, range, [0.16, 1]);
+  const opacity = useTransform(progress, range, [0.18, 1]);
   return <motion.span style={{ opacity }} className="inline-block mr-[.26em]">{children}</motion.span>;
 }
 
 /** Botão/elemento magnético (só com mouse). */
-export function Magnetic({ children, strength = 0.3 }: { children: ReactNode; strength?: number }) {
+export function Magnetic({ children, strength = 0.25 }: { children: ReactNode; strength?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0), y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 220, damping: 16 }), sy = useSpring(y, { stiffness: 220, damping: 16 });
@@ -67,7 +231,7 @@ export function Magnetic({ children, strength = 0.3 }: { children: ReactNode; st
   return <motion.div ref={ref} style={{ x: sx, y: sy }} onMouseMove={move} onMouseLeave={() => { x.set(0); y.set(0); }} className="inline-block">{children}</motion.div>;
 }
 
-/** Card com holofote dourado que segue o mouse. */
+/** Card com spotlight sutil. */
 export function Spot({ children, className = '', as: _as }: { children: ReactNode; className?: string; as?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const move = (e: MouseEvent) => {
@@ -78,9 +242,9 @@ export function Spot({ children, className = '', as: _as }: { children: ReactNod
   return <div ref={ref} onMouseMove={move} className={`spot ${className}`}>{children}</div>;
 }
 
-export function Counter({ to, prefix = '', suffix = '', duration = 2.2 }: { to: number; prefix?: string; suffix?: string; duration?: number }) {
+export function Counter({ to, prefix = '', suffix = '', duration = 2.0 }: { to: number; prefix?: string; suffix?: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
+  const inView = useInView(ref, { once: true, amount: 0.12 });
   const [v, setV] = useState(0);
   useEffect(() => {
     if (!inView) return;
@@ -125,7 +289,7 @@ export function RotatingBadge({ text = 'FEE-ONLY • INDEPENDENTE • SEM COMISS
         <defs><path id="circ" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" /></defs>
         <text fontSize="8.2" fill="currentColor" fontWeight="600"><textPath href="#circ" textLength="282">{text}</textPath></text>
       </svg>
-      <span className="font-heading text-lg font-bold text-gold">F4</span>
+      <span className="font-heading text-base font-bold text-gold">F4</span>
     </div>
   );
 }
@@ -136,8 +300,8 @@ export function Sparkline({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 170 60" className={className} fill="none" aria-hidden>
       <defs><linearGradient id="spk" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#10B981" stopOpacity=".35" /><stop offset="1" stopColor="#10B981" stopOpacity="0" /></linearGradient></defs>
-      <motion.path d={`${d} L170,60 L0,60 Z`} fill="url(#spk)" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 1, duration: 1 }} />
-      <motion.path d={d} stroke="#10B981" strokeWidth="2" strokeLinecap="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.8, ease: EASE }} />
+      <motion.path d={`${d} L170,60 L0,60 Z`} fill="url(#spk)" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.5, duration: 0.8 }} />
+      <motion.path d={d} stroke="#10B981" strokeWidth="2" strokeLinecap="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EASE }} />
     </svg>
   );
 }
@@ -151,7 +315,7 @@ export function Donut({ values, className = '' }: { values: [number, string][]; 
         const len = (v / 100) * C - 3; const off = -(acc / 100) * C; acc += v;
         return <motion.circle key={i} cx="50" cy="50" r={R} stroke={c} strokeWidth="9" fill="none" strokeLinecap="round"
           strokeDashoffset={off} initial={{ strokeDasharray: `0 ${C}` }} whileInView={{ strokeDasharray: `${len} ${C}` }}
-          viewport={{ once: true }} transition={{ duration: 1.4, ease: EASE, delay: i * 0.15 }} />;
+          viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE, delay: i * 0.12 }} />;
       })}
     </svg>
   );
@@ -162,7 +326,7 @@ export function Bars({ className = '' }: { className?: string }) {
   return (
     <div className={`flex items-end gap-2 ${className}`} aria-hidden>
       {h.map((v, i) => <motion.span key={i} className="w-full rounded-t-md bg-gradient-to-t from-gold-dark/30 to-gold" initial={{ height: 0 }} whileInView={{ height: `${v}%` }}
-        viewport={{ once: true }} transition={{ duration: 1.1, ease: EASE, delay: i * 0.08 }} />)}
+        viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.07 }} />)}
     </div>
   );
-}
+      }
