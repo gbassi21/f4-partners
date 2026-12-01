@@ -18,12 +18,22 @@ const nav: [string, string, string][] = [
 ];
 const solKeys = ['nav.sol1', 'nav.sol2', 'nav.sol3', 'nav.sol4'];
 
+const LANG_NAMES: Record<Lang, string> = {
+  pt: 'Português',
+  en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  id: 'Bahasa'
+};
+
 export function Header() {
   const { t, lang, setLang } = useLang();
   const path = usePathname();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
+  const langWrap = useRef<HTMLDivElement>(null);
   const isActive = (h: string) => path === h || path.startsWith(h + '/');
 
   const { scrollY } = useScroll();
@@ -51,18 +61,34 @@ export function Header() {
 
   useEffect(() => {
     setOpen(false);
+    setLangOpen(false);
   }, [path]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) {
-        setOpen(false);
-        btn.current?.focus();
+    const onDocClick = (e: globalThis.MouseEvent) => {
+      if (langWrap.current && !langWrap.current.contains(e.target as Node)) {
+        setLangOpen(false);
       }
     };
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLangOpen(false);
+        if (open) {
+          setOpen(false);
+          btn.current?.focus();
+        }
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
   }, [open]);
 
   return (
@@ -89,7 +115,7 @@ export function Header() {
           }
           className="mx-auto flex items-center justify-between gap-5 rounded-full border border-transparent"
         >
-          {/* Assinatura unificada: Símbolo oficial F4 (sem caixa, sem repetir texto F4) casado com "Partners" */}
+          {/* Assinatura unificada: Símbolo oficial F4 + Partners */}
           <motion.div style={reduce ? undefined : { scale: logoScale }} className="origin-left shrink-0">
             <Link
               href="/"
@@ -127,7 +153,7 @@ export function Header() {
                     {t(k, label)}
                   </Link>
                   <div className="invisible absolute left-1/2 top-full w-72 -translate-x-1/2 pt-4 opacity-0 transition duration-300 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                    <div className="glass rounded-2xl p-2 shadow-2xl">
+                    <div className="rounded-2xl border border-white/12 bg-[#0D1424]/96 p-2 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl">
                       {solutions.map((s, i) => (
                         <Link
                           key={s.slug}
@@ -147,21 +173,76 @@ export function Header() {
 
           {/* Ações à direita */}
           <div className="flex shrink-0 items-center gap-2.5">
-            <label className="sr-only" htmlFor="lang">Idioma</label>
-            <div className="relative inline-flex h-9 shrink-0 items-center rounded-full border border-line bg-surface/75 px-3 text-xs font-medium text-muted transition hover:border-gold/40 hover:text-ink">
-              <select
-                id="lang"
-                value={lang}
-                onChange={(e) => setLang(e.target.value as Lang)}
-                className="cursor-pointer appearance-none bg-transparent pr-3.5 text-xs font-medium text-inherit focus:outline-none"
+            {/* Seletor de Idiomas exclusivo no padrão escuro e dourado (sem <select> nativo) */}
+            <div ref={langWrap} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setLangOpen((v) => !v)}
+                aria-haspopup="listbox"
+                aria-expanded={langOpen}
+                aria-label="Selecionar idioma"
+                className={`inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors cursor-pointer ${
+                  langOpen
+                    ? 'border-gold/55 bg-[#111827] text-ink'
+                    : 'border-line bg-surface/75 text-muted hover:border-gold/40 hover:text-ink'
+                }`}
               >
-                {LANGS.map((l) => (
-                  <option key={l} value={l} className="bg-obsidian text-ink">
-                    {l.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-              <span aria-hidden className="pointer-events-none absolute right-2.5 text-[10px] text-gold">▾</span>
+                <svg className="h-3.5 w-3.5 text-gold/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path strokeLinecap="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
+                </svg>
+                <span className="tracking-wider">{lang.toUpperCase()}</span>
+                <svg
+                  className={`h-3 w-3 text-gold transition-transform duration-300 ${langOpen ? 'rotate-180' : ''}`}
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6l4 4 4-4" />
+                </svg>
+              </button>
+
+              <AnimatePresence>
+                {langOpen && (
+                  <motion.ul
+                    role="listbox"
+                    aria-label="Idiomas disponíveis"
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                    transition={{ duration: 0.2, ease: EASE }}
+                    className="absolute right-0 top-full z-50 mt-2.5 w-44 overflow-hidden rounded-2xl border border-white/12 bg-[#0D1424]/98 p-1.5 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.92)] backdrop-blur-xl"
+                  >
+                    {LANGS.map((l) => {
+                      const active = lang === l;
+                      return (
+                        <li key={l} role="option" aria-selected={active}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLang(l);
+                              setLangOpen(false);
+                            }}
+                            className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-gold/15 font-semibold text-gold'
+                                : 'text-ink/85 hover:bg-white/[0.05] hover:text-ink'
+                            }`}
+                          >
+                            <span>{LANG_NAMES[l]}</span>
+                            <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase opacity-75">
+                              {l}
+                              {active && <i className="h-1.5 w-1.5 rounded-full bg-gold" />}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </motion.ul>
+                )}
+              </AnimatePresence>
             </div>
 
             <Link href="/acesso" className="hidden whitespace-nowrap text-xs font-medium text-ink/85 transition-opacity hover:opacity-55 xl:inline">
@@ -226,6 +307,23 @@ export function Header() {
                   </Link>
                 </motion.div>
               ))}
+
+              {/* Idiomas no menu celular */}
+              <div className="mt-6 flex flex-wrap gap-2">
+                {LANGS.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => setLang(l)}
+                    className={`rounded-full border px-4 py-2 text-xs font-medium transition ${
+                      lang === l ? 'border-gold bg-gold/15 text-gold' : 'border-white/12 text-muted hover:text-ink'
+                    }`}
+                  >
+                    {LANG_NAMES[l]}
+                  </button>
+                ))}
+              </div>
+
               <Link href="/diagnostico-360" className="btn btn-gold mt-8 w-full">
                 {t('cta.diagnostic', 'Diagnóstico 360°')}
               </Link>
