@@ -29,7 +29,13 @@ html.lenis, html.lenis body { height: auto; }
 body { background: var(--color-obsidian); color: var(--color-ink); font-family: var(--font-sans); font-size: 16px; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.02em; line-height: 1.06; }
 ::selection { background: rgba(201,168,106,.35); }
-:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; border-radius: 4px; }
+
+/* Foco elegante que respeita o formato arredondado de cada elemento (sem criar retângulo dentro de pílulas) */
+:focus { outline: none; }
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #070B14, 0 0 0 3.5px rgba(201, 168, 106, 0.72);
+}
 
 /* Fundo: malha de gradientes + grade + grão */
 .mesh { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -65,19 +71,104 @@ h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 700; letter-spac
 @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes beam { to { --a: 360deg; } }
 
-.field { width: 100%; background: #0b1220; border: 1px solid var(--color-line); border-radius: .75rem; padding: .85rem 1rem; color: var(--color-ink); transition: border-color .25s, box-shadow .25s; }
+/* Campos de texto e bloqueio de fundo branco/azul no autopreenchimento do navegador */
+.field { width: 100%; background: #0b1220; border: 1px solid var(--color-line); border-radius: .85rem; padding: .85rem 1rem; color: var(--color-ink); transition: border-color .25s, box-shadow .25s, background-color .25s; }
 .field::placeholder { color: #64748b; }
+.field:hover { border-color: rgba(201, 168, 106, 0.3); }
 .field:focus { outline: none; border-color: var(--color-gold); box-shadow: 0 0 0 3px rgba(201,168,106,.15); }
-.lbl { display: block; font-size: .8rem; color: var(--color-muted); margin-bottom: .35rem; }
+.field:-webkit-autofill,
+.field:-webkit-autofill:hover,
+.field:-webkit-autofill:focus {
+  -webkit-text-fill-color: #F8FAFC;
+  -webkit-box-shadow: 0 0 0px 1000px #0b1220 inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+.lbl { display: block; font-size: .8rem; color: var(--color-muted); margin-bottom: .4rem; font-weight: 500; }
+
+/* Caixinha de marcação personalizada no padrão F4 (substitui o quadrado genérico do Windows) */
+.check-f4 {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+  border-radius: 0.38rem;
+  background-color: #0b1220;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+.check-f4:hover {
+  border-color: rgba(201, 168, 106, 0.65);
+}
+.check-f4::before {
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  transform: scale(0);
+  transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+  background-color: #070B14;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+.check-f4:checked {
+  background: linear-gradient(135deg, #E3CCA0, #C9A86A);
+  border-color: #C9A86A;
+}
+.check-f4:checked::before {
+  transform: scale(1);
+}
+
+/* Barra deslizante personalizada no padrão F4 (trilha dourada + disco escuro com anel dourado) */
+.range-f4 {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  cursor: pointer;
+  background: linear-gradient(
+    90deg,
+    #C9A86A 0%,
+    #DCC393 var(--pct, 50%),
+    rgba(255, 255, 255, 0.1) var(--pct, 50%),
+    rgba(255, 255, 255, 0.1) 100%
+  );
+}
+.range-f4::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #070B14;
+  border: 2.5px solid #C9A86A;
+  box-shadow: 0 0 0 4px rgba(201, 168, 106, 0.15), 0 4px 12px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.range-f4::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #C9A86A;
+  box-shadow: 0 0 0 6px rgba(201, 168, 106, 0.22), 0 4px 14px rgba(0, 0, 0, 0.7);
+}
+.range-f4::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #070B14;
+  border: 2.5px solid #C9A86A;
+  box-shadow: 0 0 0 4px rgba(201, 168, 106, 0.15);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.range-f4::-moz-range-thumb:hover {
+  transform: scale(1.12);
+  background: #C9A86A;
+}
 
 .prose-f4 p { color: var(--color-muted); line-height: 1.8; margin-bottom: 1rem; }
 .prose-f4 h2 { font-size: 1.4rem; margin: 2rem 0 .6rem; }
 .prose-f4 ul { list-style: disc; padding-left: 1.25rem; color: var(--color-muted); line-height: 1.8; }
-
-/* Transição suave de respostas de FAQ em 0.4s */
-details summary { transition: color .25s ease; }
-details[open] > div, details[open] > p { animation: faqFade .4s cubic-bezier(0.2, 0.7, 0.2, 1); }
-@keyframes faqFade { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
@@ -91,4 +182,4 @@ html, body {
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
   display: none;
-}
+                                                                                          }
