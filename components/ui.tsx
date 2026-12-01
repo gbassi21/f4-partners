@@ -12,6 +12,48 @@ import { img, IMGS, WHATSAPP } from '@/lib/site';
 export const EASE = [0.2, 0.7, 0.2, 1] as const;
 export const VEIL_EASE = [0.33, 0, 0.2, 1] as const;
 
+/** Símbolo oficial F4 (sem caixa ao redor, pronto para compor direto com "Partners") */
+export function F4Mark({ idPrefix, className = 'h-[19px] w-auto' }: { idPrefix: string; className?: string }) {
+  return (
+    <svg className={`shrink-0 ${className}`} viewBox="0 0 360 240" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={`${idPrefix}-light`} x1="0" y1="0" x2="220" y2="240" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#E2E5EC" />
+          <stop offset="55%" stopColor="#F8FAFC" />
+          <stop offset="100%" stopColor="#CBD5E1" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-ft`} x1="125" y1="12" x2="178" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
+          <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
+          <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-fm`} x1="95" y1="108" x2="148" y2="126" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
+          <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
+          <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-dark`} x1="335" y1="19" x2="195" y2="190" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#4B5262" />
+          <stop offset="55%" stopColor="#737B8C" />
+          <stop offset="100%" stopColor="#94A3B8" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-sh`} x1="284" y1="169" x2="316" y2="169" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#000000" stopOpacity={0} />
+          <stop offset="100%" stopColor="#000000" stopOpacity={0.72} />
+        </linearGradient>
+      </defs>
+      <path d="M0 0 H200 L158 42 H49 V96 H170 L128 138 H49 V240 H0 V0 Z" fill={`url(#${idPrefix}-light)`} />
+      <polygon points="118,0 200,0 158,42 118,42" fill={`url(#${idPrefix}-ft)`} />
+      <polygon points="88,96 170,96 128,138 88,138" fill={`url(#${idPrefix}-fm)`} />
+      <polygon points="164,42 202,4 202,42" fill="#F1F5F9" />
+      <polygon points="134,138 172,100 172,138" fill="#F1F5F9" />
+      <path d="M296 19 H351 L234 149 H316 V190 H178 V142 L296 19 Z" fill={`url(#${idPrefix}-dark)`} />
+      <rect x="284" y="149" width="32" height="41" fill={`url(#${idPrefix}-sh)`} />
+      <polygon points="315,99 331,83 359,83 359,240 315,240" fill={`url(#${idPrefix}-light)`} />
+    </svg>
+  );
+}
+
 const PREFETCH_ROUTES = [
   '/sobre',
   '/solucoes',
@@ -55,7 +97,6 @@ function waitForGlobeCanvas(maxWaitMs = 2000): Promise<void> {
     const check = () => {
       const canvas = hero.querySelector('canvas');
       if (canvas || performance.now() - start >= maxWaitMs) {
-        // Aguarda 3 quadros extras para os gráficos 3D estabilizarem atrás da tela escura
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             requestAnimationFrame(() => resolve());
@@ -70,11 +111,7 @@ function waitForGlobeCanvas(maxWaitMs = 2000): Promise<void> {
 }
 
 /**
- * Tela de abertura com Sistema Real de Pré-Carregamento (0% -> 100%):
- * - Aguarda documento completo, fontes tipográficas, aquecimento do globo 3D,
- *   decodificação das fotos em segundo plano e pré-carregamento das páginas do menu.
- * - Exibe barra e percentual reais até 100% e então dissolve suavemente para transparente (2.3s),
- *   revelando a Hero já 100% pronta por baixo.
+ * Tela de abertura com Sistema Real de Pré-Carregamento (0% -> 100%)
  */
 export function IntroCurtain() {
   const reduce = useReducedMotion();
@@ -97,15 +134,14 @@ export function IntroCurtain() {
     let dissolveStarted = false;
     let unmountTimer: number | undefined;
     let holdTimer: number | undefined;
+
     const bump = (val: number) => {
       if (val > targetPct) targetPct = val;
     };
-
     const triggerFade = () => {
       if (dissolveStarted || cancelled) return;
       dissolveStarted = true;
       setPct(100);
-      // Breve pausa de 220ms em 100% antes de iniciar a transparência suave
       holdTimer = window.setTimeout(() => {
         if (cancelled) return;
         setFading(true);
@@ -115,7 +151,6 @@ export function IntroCurtain() {
       }, 220);
     };
 
-    // Contador visual suave acompanhando o avanço real das etapas
     const ticker = window.setInterval(() => {
       if (cancelled || dissolveStarted) return;
       const cap = tasksFinished && minTimeReached ? 100 : Math.min(96, targetPct);
@@ -130,13 +165,11 @@ export function IntroCurtain() {
       }
     }, 40);
 
-    // Tempo mínimo para o visitante apreciar toda a montagem da logo F4 sem pressa
     const minTimer = window.setTimeout(() => {
       minTimeReached = true;
       if (tasksFinished) bump(100);
     }, 2800);
 
-    // Teto máximo de segurança (5.2s) para nunca travar em conexões lentas
     const safetyTimer = window.setTimeout(() => {
       tasksFinished = true;
       minTimeReached = true;
@@ -144,39 +177,33 @@ export function IntroCurtain() {
       triggerFade();
     }, 5200);
 
-    // Pipeline real de pré-carregamento em etapas
     (async () => {
-      // 1. Documento base e folha de estilos
       if (document.readyState !== 'complete') {
         await new Promise<void>((res) => window.addEventListener('load', () => res(), { once: true }));
       }
       if (cancelled) return;
       bump(28);
 
-      // 2. Fontes tipográficas prontas
       if (document.fonts?.ready) {
         await document.fonts.ready.catch(() => {});
       }
       if (cancelled) return;
       bump(46);
 
-      // 3. Pré-carregamento do código do Globo 3D e estabilização do canvas WebGL
       await import('./HeroScene').catch(() => {});
       await waitForGlobeCanvas(2000);
       if (cancelled) return;
       bump(72);
 
-      // 4. Pré-carregamento das rotas internas do menu para navegação instantânea
       PREFETCH_ROUTES.forEach((route) => {
         try {
           router.prefetch(route);
         } catch {
-          // Ignora falha silenciosa de prefetch
+          // Ignora falha silenciosa
         }
       });
       bump(84);
 
-      // 5. Download e decodificação em memória das imagens da página
       const imageUrls = [img(IMGS.tower), ...solutions.map((s) => img(s.image))];
       await Promise.allSettled(imageUrls.map((u) => decodeImage(u)));
       if (cancelled) return;
@@ -210,86 +237,92 @@ export function IntroCurtain() {
         fading ? 'pointer-events-none' : 'touch-none'
       }`}
     >
-      {/* Geometria diagonal sutil na inclinação do 4 */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -right-24 -top-24 h-[140%] w-[36%] rotate-[28deg] bg-gradient-to-b from-gold/[0.08] via-gold/[0.03] to-transparent" />
         <div className="absolute left-[12%] -bottom-24 h-[120%] w-[20%] rotate-[28deg] border-r border-gold/10 bg-gradient-to-t from-white/[0.025] to-transparent" />
       </div>
 
-      {/* Marca central e barra de progresso real */}
       <motion.div
         animate={{ opacity: fading ? 0 : 1 }}
         transition={{ duration: 0.95, ease: EASE }}
         className="relative flex flex-col items-center gap-5"
       >
-        <svg className="h-20 w-auto sm:h-24" viewBox="0 0 360 240" fill="none">
-          <defs>
-            <linearGradient id="sp-f4-light" x1="0" y1="0" x2="220" y2="240" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#D9D9D9" />
-              <stop offset="55%" stopColor="#ECECEC" />
-              <stop offset="100%" stopColor="#CFCFCF" />
-            </linearGradient>
-            <linearGradient id="sp-f4-ft" x1="125" y1="12" x2="178" y2="30" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
-              <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
-              <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
-            </linearGradient>
-            <linearGradient id="sp-f4-fm" x1="95" y1="108" x2="148" y2="126" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
-              <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
-              <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
-            </linearGradient>
-            <linearGradient id="sp-f4-dark" x1="335" y1="19" x2="195" y2="190" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#8F7340" />
-              <stop offset="55%" stopColor="#C9A86A" />
-              <stop offset="100%" stopColor="#DEC48F" />
-            </linearGradient>
-            <linearGradient id="sp-f4-sh" x1="284" y1="169" x2="316" y2="169" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#000000" stopOpacity={0} />
-              <stop offset="100%" stopColor="#000000" stopOpacity={0.72} />
-            </linearGradient>
-          </defs>
+        {/* Marca unificada na abertura: símbolo F4 animado + Partners */}
+        <div className="flex items-center gap-3.5 sm:gap-4">
+          <svg className="h-12 w-auto sm:h-14" viewBox="0 0 360 240" fill="none">
+            <defs>
+              <linearGradient id="sp-f4-light" x1="0" y1="0" x2="220" y2="240" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#E2E5EC" />
+                <stop offset="55%" stopColor="#F8FAFC" />
+                <stop offset="100%" stopColor="#CBD5E1" />
+              </linearGradient>
+              <linearGradient id="sp-f4-ft" x1="125" y1="12" x2="178" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
+                <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
+                <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
+              </linearGradient>
+              <linearGradient id="sp-f4-fm" x1="95" y1="108" x2="148" y2="126" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#DFDFDF" stopOpacity={0} />
+                <stop offset="70%" stopColor="#8F8F8F" stopOpacity={0.55} />
+                <stop offset="100%" stopColor="#141414" stopOpacity={0.9} />
+              </linearGradient>
+              <linearGradient id="sp-f4-dark" x1="335" y1="19" x2="195" y2="190" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#4B5262" />
+                <stop offset="55%" stopColor="#737B8C" />
+                <stop offset="100%" stopColor="#94A3B8" />
+              </linearGradient>
+              <linearGradient id="sp-f4-sh" x1="284" y1="169" x2="316" y2="169" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#000000" stopOpacity={0} />
+                <stop offset="100%" stopColor="#000000" stopOpacity={0.72} />
+              </linearGradient>
+            </defs>
 
-          {/* Parte 1: F entra pela esquerda */}
-          <motion.g
-            initial={{ opacity: 0, x: -60 }}
+            <motion.g
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1.15, delay: 0.2, ease: EASE }}
+            >
+              <path d="M0 0 H200 L158 42 H49 V96 H170 L128 138 H49 V240 H0 V0 Z" fill="url(#sp-f4-light)" />
+              <polygon points="118,0 200,0 158,42 118,42" fill="url(#sp-f4-ft)" />
+              <polygon points="88,96 170,96 128,138 88,138" fill="url(#sp-f4-fm)" />
+              <polygon points="164,42 202,4 202,42" fill="#F1F5F9" />
+              <polygon points="134,138 172,100 172,138" fill="#F1F5F9" />
+            </motion.g>
+            <motion.g
+              initial={{ opacity: 0, y: -55 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.15, delay: 0.6, ease: EASE }}
+            >
+              <path d="M296 19 H351 L234 149 H316 V190 H178 V142 L296 19 Z" fill="url(#sp-f4-dark)" />
+              <rect x="284" y="149" width="32" height="41" fill="url(#sp-f4-sh)" />
+              <polygon points="315,99 331,83 359,83 359,240 315,240" fill="url(#sp-f4-light)" />
+            </motion.g>
+          </svg>
+
+          <motion.span
+            initial={{ opacity: 0, x: 16 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1.2, delay: 0.2, ease: EASE }}
+            transition={{ duration: 0.9, delay: 0.95, ease: EASE }}
+            className="translate-y-[2px] font-heading text-4xl font-semibold leading-none tracking-[-0.025em] text-gold sm:text-5xl"
           >
-            <path d="M0 0 H200 L158 42 H49 V96 H170 L128 138 H49 V240 H0 V0 Z" fill="url(#sp-f4-light)" />
-            <polygon points="118,0 200,0 158,42 118,42" fill="url(#sp-f4-ft)" />
-            <polygon points="88,96 170,96 128,138 88,138" fill="url(#sp-f4-fm)" />
-            <polygon points="164,42 202,4 202,42" fill="#E8E8E8" />
-            <polygon points="134,138 172,100 172,138" fill="#E8E8E8" />
-          </motion.g>
-
-          {/* Parte 2: 4 desce de cima */}
-          <motion.g
-            initial={{ opacity: 0, y: -70 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2, delay: 0.65, ease: EASE }}
-          >
-            <path d="M296 19 H351 L234 149 H316 V190 H178 V142 L296 19 Z" fill="url(#sp-f4-dark)" />
-            <rect x="284" y="149" width="32" height="41" fill="url(#sp-f4-sh)" />
-            <polygon points="315,99 331,83 359,83 359,240 315,240" fill="url(#sp-f4-light)" />
-          </motion.g>
-        </svg>
+            Partners
+          </motion.span>
+        </div>
 
         <motion.span
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 1.2, ease: EASE }}
-          className="font-heading text-xs font-semibold uppercase tracking-[0.28em] text-gold/90"
+          transition={{ duration: 0.8, delay: 1.25, ease: EASE }}
+          className="font-heading text-[11px] font-semibold uppercase tracking-[0.32em] text-muted"
         >
-          F4 Partners &bull; Multi Family Office
+          Multi Family Office
         </motion.span>
 
-        {/* Barra e percentual reais de pré-carregamento */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="flex w-44 flex-col items-center gap-2"
+          className="flex w-44 flex-col items-center gap-2 pt-1"
         >
           <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
             <div
@@ -307,10 +340,7 @@ export function IntroCurtain() {
 }
 
 /**
- * Botão Flutuante WhatsApp (#25D366):
- * - Aparece após rolar metade da altura da tela
- * - Repouso: círculo verde só com o ícone
- * - Hover ou foco: expande em 0.45s revelando "Fale no WhatsApp"
+ * Botão Flutuante WhatsApp (#25D366)
  */
 export function FloatingWhatsApp() {
   const [visible, setVisible] = useState(false);
@@ -485,7 +515,7 @@ export function ParallaxImage({ id, alt, className = '', priority, aspect = 'asp
   );
 }
 
-/** Selo giratório com texto em círculo. */
+/** Selo giratório com símbolo oficial F4 ao centro (sem texto F4 digitado). */
 export function RotatingBadge({ text = 'FEE-ONLY • INDEPENDENTE • SEM COMISSÕES •', className = '' }: { text?: string; className?: string }) {
   return (
     <div className={`relative grid place-items-center ${className}`}>
@@ -493,7 +523,7 @@ export function RotatingBadge({ text = 'FEE-ONLY • INDEPENDENTE • SEM COMISS
         <defs><path id="circ" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" /></defs>
         <text fontSize="8.2" fill="currentColor" fontWeight="600"><textPath href="#circ" textLength="282">{text}</textPath></text>
       </svg>
-      <span className="font-heading text-base font-bold text-gold">F4</span>
+      <F4Mark idPrefix="rot-f4" className="h-3.5 w-auto opacity-95" />
     </div>
   );
 }
@@ -533,4 +563,4 @@ export function Bars({ className = '' }: { className?: string }) {
         viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.07 }} />)}
     </div>
   );
-                         }
+                                                          }
