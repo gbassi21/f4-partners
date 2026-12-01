@@ -29,7 +29,7 @@ export function HomeHero() {
       setMountScene(true);
       return;
     }
-    const timer = window.setTimeout(() => setMountScene(true), 1300);
+    const timer = window.setTimeout(() => setMountScene(true), 650);
     return () => window.clearTimeout(timer);
   }, [reduce]);
 
@@ -134,7 +134,6 @@ export function Ticker() {
     </div>
   );
 }
-
 export function Stats() {
   const items: [ReactNodeLike, string][] = [
     [<><span className="text-gold">US$</span> <Counter to={100} suffix="K" /></>, 'Ticket mínimo de entrada'],
