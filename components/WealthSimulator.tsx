@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import { Section, SectionHead } from './blocks';
 import { EASE, Reveal, Spot } from './ui';
@@ -20,8 +20,6 @@ export function WealthSimulator() {
   const [capital, setCapital] = useState(1_000_000);
   const [years, setYears] = useState(15);
 
-  // Simulação ilustrativa: retorno bruto de referência 8.5% a.a. em moeda forte
-  // Modelo Fee-Only eficiente (~0.75% custo total) vs Modelo Comissionado tradicional (~2.35% entre rebates, spreads e fundos caros)
   const data = useMemo(() => {
     const rFeeOnly = 0.085 - 0.0075;
     const rComm = 0.085 - 0.0235;
@@ -55,6 +53,7 @@ export function WealthSimulator() {
   const dFee = pathOf(xyFee);
   const dComm = pathOf(xyComm);
   const areaGap = `${dFee} ${[...xyComm].reverse().map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} Z`;
+  const pctRange = `${((years - 5) / 20) * 100}%`;
 
   return (
     <Section className="overflow-hidden">
@@ -79,7 +78,7 @@ export function WealthSimulator() {
                     key={p.val}
                     type="button"
                     onClick={() => setCapital(p.val)}
-                    className={`min-h-11 rounded-xl border text-xs font-semibold transition ${
+                    className={`min-h-11 cursor-pointer rounded-xl border text-xs font-semibold transition ${
                       capital === p.val
                         ? 'border-gold bg-gold/15 text-gold'
                         : 'border-line bg-surface/60 text-muted hover:border-gold/40 hover:text-ink'
@@ -90,7 +89,6 @@ export function WealthSimulator() {
                 ))}
               </div>
             </div>
-
             <div>
               <div className="mb-3 flex items-center justify-between text-sm">
                 <span className="text-muted">Horizonte de planejamento</span>
@@ -104,9 +102,10 @@ export function WealthSimulator() {
                 value={years}
                 onChange={(e) => setYears(Number(e.target.value))}
                 aria-label="Horizonte em anos"
-                className="h-2 w-full cursor-pointer appearance-none rounded-full bg-surface accent-[#C9A86A]"
+                style={{ '--pct': pctRange } as CSSProperties}
+                className="range-f4"
               />
-              <div className="mt-1.5 flex justify-between text-[11px] text-muted">
+              <div className="mt-2 flex justify-between text-[11px] text-muted">
                 <span>5 anos</span>
                 <span>15 anos</span>
                 <span>25 anos</span>
@@ -151,64 +150,16 @@ export function WealthSimulator() {
                     </feMerge>
                   </filter>
                 </defs>
-
                 {[0.25, 0.5, 0.75].map((g) => (
-                  <line
-                    key={g}
-                    x1={PAD}
-                    x2={W - PAD}
-                    y1={PAD + g * (H - PAD * 2)}
-                    y2={PAD + g * (H - PAD * 2)}
-                    stroke="rgba(255,255,255,0.05)"
-                    strokeDasharray="4 6"
-                  />
+                  <line key={g} x1={PAD} x2={W - PAD} y1={PAD + g * (H - PAD * 2)} y2={PAD + g * (H - PAD * 2)} stroke="rgba(255,255,255,0.05)" strokeDasharray="4 6" />
                 ))}
-
-                <motion.path
-                  d={areaGap}
-                  fill="url(#gapGrad)"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.6 }}
-                />
-
-                <motion.path
-                  d={dComm}
-                  fill="none"
-                  stroke="#64748B"
-                  strokeWidth="2"
-                  strokeDasharray="5 5"
-                  animate={{ d: dComm }}
-                  transition={{ duration: 0.55, ease: EASE }}
-                />
-
-                <motion.path
-                  d={dFee}
-                  fill="none"
-                  stroke="#10B981"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  filter="url(#glowLine)"
-                  animate={{ d: dFee }}
-                  transition={{ duration: 0.55, ease: EASE }}
-                />
-
-                {/* Ponto final pulsante */}
-                <motion.circle
-                  r="5.5"
-                  fill="#10B981"
-                  animate={{ cx: xyFee[xyFee.length - 1][0], cy: xyFee[xyFee.length - 1][1] }}
-                  transition={{ duration: 0.55, ease: EASE }}
-                />
-                <motion.circle
-                  r="4"
-                  fill="#94A3B8"
-                  animate={{ cx: xyComm[xyComm.length - 1][0], cy: xyComm[xyComm.length - 1][1] }}
-                  transition={{ duration: 0.55, ease: EASE }}
-                />
+                <motion.path d={areaGap} fill="url(#gapGrad)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} />
+                <motion.path d={dComm} fill="none" stroke="#64748B" strokeWidth="2" strokeDasharray="5 5" animate={{ d: dComm }} transition={{ duration: 0.55, ease: EASE }} />
+                <motion.path d={dFee} fill="none" stroke="#10B981" strokeWidth="3" strokeLinecap="round" filter="url(#glowLine)" animate={{ d: dFee }} transition={{ duration: 0.55, ease: EASE }} />
+                <motion.circle r="5.5" fill="#10B981" animate={{ cx: xyFee[xyFee.length - 1][0], cy: xyFee[xyFee.length - 1][1] }} transition={{ duration: 0.55, ease: EASE }} />
+                <motion.circle r="4" fill="#94A3B8" animate={{ cx: xyComm[xyComm.length - 1][0], cy: xyComm[xyComm.length - 1][1] }} transition={{ duration: 0.55, ease: EASE }} />
               </svg>
             </div>
-
             <p className="mt-4 text-[11px] leading-relaxed text-muted/75">
               *Simulação matemática meramente ilustrativa (referência hipotética de 8,5% a.a. brutos em USD, comparando estrutura eficiente fee-only vs. custos médios embutidos de distribuição tradicional). Não constitui promessa ou garantia de rentabilidade.
             </p>
@@ -217,4 +168,4 @@ export function WealthSimulator() {
       </div>
     </Section>
   );
-}
+                }
