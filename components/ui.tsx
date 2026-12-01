@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode, type MouseEvent } from 're
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
-  animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue
+  AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue
 } from 'framer-motion';
 import { solutions } from '@/lib/content';
 import { img, IMGS, WHATSAPP } from '@/lib/site';
@@ -51,6 +51,119 @@ export function F4Mark({ idPrefix, className = 'h-[19px] w-auto' }: { idPrefix: 
       <rect x="284" y="149" width="32" height="41" fill={`url(#${idPrefix}-sh)`} />
       <polygon points="315,99 331,83 359,83 359,240 315,240" fill={`url(#${idPrefix}-light)`} />
     </svg>
+  );
+}
+
+/**
+ * Caixa de seleção personalizada no padrão escuro e dourado F4
+ * (Substitui o <select> nativo do navegador em qualquer formulário)
+ */
+export function CustomSelect({
+  id,
+  name,
+  options,
+  placeholder = 'Selecione',
+  required = false
+}: {
+  id: string;
+  name: string;
+  options: readonly string[];
+  placeholder?: string;
+  required?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState('');
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: globalThis.MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  return (
+    <div ref={wrapRef} className="relative">
+      {/* Campo oculto para validação nativa e envio no FormData */}
+      <input
+        type="text"
+        name={name}
+        value={selected}
+        required={required}
+        onChange={() => {}}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-4 h-px w-px opacity-0"
+      />
+      <button
+        id={id}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={`field flex items-center justify-between text-left ${
+          open ? '!border-gold ring-2 ring-gold/15' : ''
+        } ${selected ? 'text-ink' : 'text-muted'}`}
+      >
+        <span>{selected || placeholder}</span>
+        <svg
+          className={`h-4 w-4 shrink-0 text-gold transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          aria-hidden="true"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5.5 7.5L10 12l4.5-4.5" />
+        </svg>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            role="listbox"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: EASE }}
+            className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-white/12 bg-[#0D1424]/98 p-1.5 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+          >
+            {options.map((opt) => {
+              const active = selected === opt;
+              return (
+                <li key={opt} role="option" aria-selected={active}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelected(opt);
+                      setOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm transition-colors ${
+                      active
+                        ? 'bg-gold/15 font-medium text-gold'
+                        : 'text-ink/85 hover:bg-white/[0.05] hover:text-ink'
+                    }`}
+                  >
+                    <span>{opt}</span>
+                    {active && <span className="text-xs text-gold">✓</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -138,6 +251,7 @@ export function IntroCurtain() {
     const bump = (val: number) => {
       if (val > targetPct) targetPct = val;
     };
+
     const triggerFade = () => {
       if (dissolveStarted || cancelled) return;
       dissolveStarted = true;
@@ -164,7 +278,6 @@ export function IntroCurtain() {
         triggerFade();
       }
     }, 40);
-
     const minTimer = window.setTimeout(() => {
       minTimeReached = true;
       if (tasksFinished) bump(100);
@@ -247,7 +360,6 @@ export function IntroCurtain() {
         transition={{ duration: 0.95, ease: EASE }}
         className="relative flex flex-col items-center gap-5"
       >
-        {/* Marca unificada na abertura: símbolo F4 animado + Partners */}
         <div className="flex items-center gap-3.5 sm:gap-4">
           <svg className="h-12 w-auto sm:h-14" viewBox="0 0 360 240" fill="none">
             <defs>
@@ -288,6 +400,7 @@ export function IntroCurtain() {
               <polygon points="164,42 202,4 202,42" fill="#F1F5F9" />
               <polygon points="134,138 172,100 172,138" fill="#F1F5F9" />
             </motion.g>
+
             <motion.g
               initial={{ opacity: 0, y: -55 }}
               animate={{ opacity: 1, y: 0 }}
@@ -452,7 +565,6 @@ function LitWord({ children, progress, range }: { children: ReactNode; progress:
   const opacity = useTransform(progress, range, [0.18, 1]);
   return <motion.span style={{ opacity }} className="inline-block mr-[.26em]">{children}</motion.span>;
 }
-
 /** Botão/elemento magnético (só com mouse). */
 export function Magnetic({ children, strength = 0.25 }: { children: ReactNode; strength?: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -515,7 +627,7 @@ export function ParallaxImage({ id, alt, className = '', priority, aspect = 'asp
   );
 }
 
-/** Selo giratório com símbolo oficial F4 ao centro (sem texto F4 digitado). */
+/** Selo giratório com símbolo oficial F4 ao centro. */
 export function RotatingBadge({ text = 'FEE-ONLY • INDEPENDENTE • SEM COMISSÕES •', className = '' }: { text?: string; className?: string }) {
   return (
     <div className={`relative grid place-items-center ${className}`}>
@@ -563,4 +675,4 @@ export function Bars({ className = '' }: { className?: string }) {
         viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.07 }} />)}
     </div>
   );
-                                                          }
+      }
