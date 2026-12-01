@@ -14,8 +14,7 @@ export const CURTAIN_EASE = [0.76, 0, 0.24, 1] as const;
  * Tela de abertura (Splash Curtain):
  * - F entra pela esquerda (0.9s, delay 0.15s, -60px)
  * - 4 (diagonal + haste) desce de cima (0.9s, delay 0.45s, -70px)
- * - Pulso em 1500ms (escala até 1.2, 0.5s)
- * - Cortina sobe para fora da tela em 2100ms (0.9s, cubic-bezier(0.76, 0, 0.24, 1))
+ * - Sem zoom/pulso para frente; cortina sobe em 1750ms (0.9s, cubic-bezier(0.76, 0, 0.24, 1))
  */
 export function IntroCurtain() {
   const reduce = useReducedMotion();
@@ -27,8 +26,8 @@ export function IntroCurtain() {
       setGone(true);
       return;
     }
-    const t1 = window.setTimeout(() => setLifting(true), 2100);
-    const t2 = window.setTimeout(() => setGone(true), 3050);
+    const t1 = window.setTimeout(() => setLifting(true), 1750);
+    const t2 = window.setTimeout(() => setGone(true), 2700);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -53,12 +52,7 @@ export function IntroCurtain() {
         <div className="absolute left-[12%] -bottom-24 h-[120%] w-[20%] rotate-[28deg] border-r border-gold/10 bg-gradient-to-t from-white/[0.025] to-transparent" />
       </div>
 
-      {/* Pulso conjunto em 1500ms */}
-      <motion.div
-        animate={{ scale: [1, 1.18, 1] }}
-        transition={{ delay: 1.5, duration: 0.5, ease: EASE }}
-        className="relative flex flex-col items-center gap-5"
-      >
+      <div className="relative flex flex-col items-center gap-5">
         <svg className="h-20 w-auto sm:h-24" viewBox="0 0 360 240" fill="none">
           <defs>
             <linearGradient id="sp-f4-light" x1="0" y1="0" x2="220" y2="240" gradientUnits="userSpaceOnUse">
@@ -120,7 +114,7 @@ export function IntroCurtain() {
         >
           F4 Partners &bull; Multi Family Office
         </motion.span>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }
@@ -330,4 +324,4 @@ export function Bars({ className = '' }: { className?: string }) {
         viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.07 }} />)}
     </div>
   );
-                 }
+      }
