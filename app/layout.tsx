@@ -1,38 +1,51 @@
 import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+import { SiteDataProvider } from '@/components/SiteDataProvider';
+import { LayoutShell } from '@/components/LayoutShell';
 import './globals.css';
-import { LangProvider } from '@/components/LangProvider';
-import { ScrollProgress, SmoothScroll } from '@/components/SmoothScroll';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { SITE } from '@/lib/site';
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://f4partners.com.br';
+
+export const viewport: Viewport = {
+  themeColor: '#FFFFFF',
+  colorScheme: 'light',
+  width: 'device-width',
+  initialScale: 1
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
-  title: { default: 'F4 Partners | Multi Family Office Independente e Fee-Only', template: '%s' },
-  description: 'Multi Family Office independente, 100% fee-only. Gestão patrimonial, internacionalização e sucessão para famílias a partir de US$ 100 mil.',
-  openGraph: { type: 'website', siteName: 'F4 Partners', locale: 'pt_BR' },
-  twitter: { card: 'summary_large_image' }
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'F4 Partners | Orientação Educacional para Diversificar em Dólar',
+    template: '%s'
+  },
+  description:
+    'Orientação educacional, com 20 anos de mercado financeiro, para diversificar parte do patrimônio em dólar com clareza sobre os riscos. A decisão é sempre sua.',
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: 'F4 Partners',
+    title: 'F4 Partners | Seu patrimônio não precisa depender só do real',
+    description:
+      'Orientação educacional, com 20 anos de mercado financeiro, para diversificar em dólar com clareza sobre os riscos.'
+  }
 };
-export const viewport: Viewport = { themeColor: '#070B14' };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+          rel="stylesheet"
+        />
       </head>
       <body>
-        <LangProvider>
-          <SmoothScroll>
-            <ScrollProgress />
-            <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:rounded focus:bg-gold focus:px-3 focus:py-2 focus:text-obsidian">Ir para o conteúdo</a>
-            <Header />
-            <main id="conteudo">{children}</main>
-            <Footer />
-          </SmoothScroll>
-        </LangProvider>
+        <SiteDataProvider>
+          <LayoutShell>{children}</LayoutShell>
+        </SiteDataProvider>
       </body>
     </html>
   );
