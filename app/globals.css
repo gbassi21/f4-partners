@@ -1,145 +1,204 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy: #0B192C;
-  --color-navy-soft: #162942;
-  --color-ink: #0F172A;
-  --color-body: #1E293B;
-  --color-muted: #475569;
-  --color-gold: #8A6829;
-  --color-gold-light: #D4AF6A;
-  --color-surface: #F7F8FA;
-  --color-line: #DCE3EC;
-  --color-whatsapp: #15803D;
-  --color-whatsapp-hover: #166534;
-  --font-heading: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --color-obsidian: #070B14;
+  --color-surface: #111827;
+  --color-gold: #C9A86A;
+  --color-gold-light: #DCC393;
+  --color-gold-dark: #A98B52;
+  --color-emerald: #10B981;
+  --color-ink: #F8FAFC;
+  --color-muted: #CBD5E1;
+  --color-line: rgba(255, 255, 255, 0.09);
+  --font-heading: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-spin-slow: spin 28s linear infinite;
+  --animate-marquee: marquee 42s linear infinite;
+  --animate-blob: blob 18s ease-in-out infinite;
+  --animate-shine: shine 3.5s linear infinite;
+  @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
+  @keyframes marquee { to { transform: translateX(-50%) } }
+  @keyframes blob { 0%,100% { transform: translate(0,0) scale(1) } 33% { transform: translate(40px,-30px) scale(1.12) } 66% { transform: translate(-30px,30px) scale(.94) } }
+  @keyframes shine { to { background-position: 200% center } }
 }
 
-/* Base acessível para público 60+: fonte mínima de 18px, contraste alto (WCAG AA/AAA) e leitura confortável */
+/* Base 18px com identidade F4 Partners (#070B14 + #C9A86A) e alto contraste WCAG AA */
 html {
   font-size: 18px;
-  background-color: #FFFFFF;
-  color: #0F172A;
-  scroll-behavior: smooth;
+  background: #070B14;
+  color-scheme: dark;
   overflow-x: clip;
+  scroll-behavior: smooth;
 }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
 
 body {
-  background-color: #FFFFFF;
-  color: #1E293B;
+  background: var(--color-obsidian);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 1rem;
-  line-height: 1.72;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
 
 h1, h2, h3, h4 {
   font-family: var(--font-heading);
-  color: #0B192C;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.18;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: #F8FAFC;
 }
 
+::selection { background: rgba(201,168,106,.35); }
+
+:focus { outline: none; }
 :focus-visible {
-  outline: 3px solid #0B192C;
-  outline-offset: 3px;
-  border-radius: 8px;
+  outline: none;
+  box-shadow: 0 0 0 2px #070B14, 0 0 0 3.5px rgba(201, 168, 106, 0.78);
 }
 
-/* Botão principal grande de WhatsApp com contraste WCAG AA */
-.btn-whatsapp {
+/* Fundo: malha de gradientes + grade + grão */
+.mesh { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.mesh .blob { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .45; animation: var(--animate-blob); }
+.grid-lines { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 64px 64px; mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%); }
+.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* Glass e cards com spotlight dourado ao mover o cursor */
+.glass { background: rgba(17,24,39,.76); backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--color-line); }
+.spot { position: relative; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 20px; overflow: hidden; transition: border-color .35s, transform .4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.spot::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .4s; pointer-events: none;
+  background: radial-gradient(460px circle at var(--x,50%) var(--y,50%), rgba(201,168,106,.15), transparent 60%); }
+@media (hover:hover) { .spot:hover { border-color: rgba(201,168,106,.45); } .spot:hover::before { opacity: 1; } }
+
+/* Botões pílula grandes e legíveis que sobem 2px no hover */
+.btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  min-height: 60px;
-  padding: 0.95rem 1.75rem;
-  border-radius: 14px;
-  background-color: var(--color-whatsapp);
-  color: #FFFFFF;
-  font-family: var(--font-heading);
-  font-size: 1.02rem;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 10px 24px -10px rgba(21, 128, 61, 0.45);
-  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
-  cursor: pointer;
-}
-
-.btn-whatsapp:hover {
-  background-color: var(--color-whatsapp-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 28px -10px rgba(21, 128, 61, 0.55);
-}
-
-/* Botão secundário claro de alto contraste */
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
+  gap: .7rem;
   min-height: 58px;
-  padding: 0.9rem 1.5rem;
-  border-radius: 14px;
-  background-color: #FFFFFF;
-  color: #0B192C;
-  border: 2px solid #CBD5E1;
+  padding: .95rem 1.85rem;
+  border-radius: 9999px;
   font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: .98rem;
   text-decoration: none;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
   cursor: pointer;
+  transition: transform .28s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow .3s, background-color .3s, border-color .3s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(.98); }
+
+.btn-gold {
+  color: #070B14;
+  background: linear-gradient(135deg, #E3CCA0, #C9A86A 55%, #A98B52);
+  box-shadow: 0 12px 32px -10px rgba(201,168,106,.6);
+}
+.btn-gold:hover { box-shadow: 0 16px 38px -8px rgba(201,168,106,.8); }
+
+.btn-ghost {
+  border: 1px solid rgba(201,168,106,.45);
+  color: var(--color-ink);
+  background: rgba(17, 24, 39, 0.45);
+  backdrop-filter: blur(8px);
+}
+.btn-ghost:hover {
+  background: rgba(201,168,106,.12);
+  border-color: var(--color-gold);
+  color: var(--color-gold-light);
 }
 
-.btn-secondary:hover {
-  border-color: #0B192C;
-  background-color: #F8FAFC;
+/* Rótulo institucional F4 */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  color: var(--color-gold);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: 13px;
+  font-weight: 700;
 }
+.eyebrow::before { content: ""; width: 24px; height: 2px; background: var(--color-gold); flex-shrink: 0; }
 
-/* Campos de formulário grandes, claros e legíveis */
-.input-claro {
+/* Borda animada com feixe dourado */
+.border-beam { position: relative; border-radius: 1.75rem; }
+.border-beam::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--a,0deg), transparent 0 70%, rgba(201,168,106,.9) 85%, transparent); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: beam 6s linear infinite; pointer-events: none; }
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes beam { to { --a: 360deg; } }
+
+/* Campos de formulário no padrão escuro e dourado F4 */
+.field {
   width: 100%;
   min-height: 54px;
-  padding: 0.8rem 1rem;
-  border-radius: 12px;
-  border: 1.5px solid #CBD5E1;
-  background-color: #FFFFFF;
-  color: #0F172A;
+  background: #0b1220;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: .95rem;
+  padding: .85rem 1.05rem;
+  color: var(--color-ink);
   font-size: 1rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color .25s, box-shadow .25s, background-color .25s;
 }
-
-.input-claro::placeholder {
-  color: #64748B;
+.field::placeholder { color: #64748b; }
+.field:hover { border-color: rgba(201, 168, 106, 0.38); }
+.field:focus { outline: none; border-color: var(--color-gold); box-shadow: 0 0 0 3px rgba(201,168,106,.16); }
+.field:-webkit-autofill,
+.field:-webkit-autofill:hover,
+.field:-webkit-autofill:focus {
+  -webkit-text-fill-color: #F8FAFC;
+  -webkit-box-shadow: 0 0 0px 1000px #0b1220 inset;
+  transition: background-color 9999s ease-in-out 0s;
 }
+.lbl { display: block; font-size: .92rem; color: var(--color-ink); margin-bottom: .45rem; font-weight: 600; }
 
-.input-claro:focus {
-  outline: none;
-  border-color: #0B192C;
-  box-shadow: 0 0 0 3px rgba(11, 25, 44, 0.12);
-}
-
-.check-claro {
+/* Caixinha de marcação personalizada no padrão F4 */
+.check-f4 {
+  appearance: none;
+  -webkit-appearance: none;
   width: 1.35rem;
   height: 1.35rem;
-  margin-top: 0.2rem;
   flex-shrink: 0;
-  accent-color: #0B192C;
+  border-radius: 0.42rem;
+  background-color: #0b1220;
+  border: 1.5px solid rgba(201, 168, 106, 0.45);
   cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
 }
-
-/* Cartão limpo sobre fundo branco ou gelo */
-.card-limpo {
-  background-color: #FFFFFF;
-  border: 1px solid #DCE3EC;
-  border-radius: 18px;
+.check-f4:hover { border-color: #C9A86A; }
+.check-f4::before {
+  content: "";
+  width: 0.72rem;
+  height: 0.72rem;
+  transform: scale(0);
+  transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+  background-color: #070B14;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
 }
+.check-f4:checked {
+  background: linear-gradient(135deg, #E3CCA0, #C9A86A);
+  border-color: #C9A86A;
+}
+.check-f4:checked::before { transform: scale(1); }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+
+html, body {
+  max-width: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
