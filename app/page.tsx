@@ -1,33 +1,22 @@
-import { HomeHero, Ticker, Stats, Thesis, Bento, SolutionsGrid, HowWeWork, BankerTeaser, CtaBand } from '@/components/home';
-import { WealthSimulator } from '@/components/WealthSimulator';
-import { JsonLd } from '@/components/blocks';
-import { meta } from '@/lib/meta';
-import { IMGS, SITE, img } from '@/lib/site';
+import { HomeView } from '@/components/HomeView';
 
-export const metadata = meta('/', 'F4 Partners | Multi Family Office Independente e Fee-Only', 'Multi Family Office independente, 100% fee-only. Gestão patrimonial, internacionalização e sucessão para famílias a partir de US$ 100 mil.');
+export default function HomePage() {
+  const schemaOrg = {
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    name: 'F4 Partners',
+    url: 'https://f4partners.com.br',
+    description:
+      'Orientação educacional, com 20 anos de mercado financeiro, para diversificar parte do patrimônio em dólar com clareza sobre os riscos.'
+  };
 
-const org = {
-  '@context': 'https://schema.org', '@type': 'FinancialService', name: 'F4 Partners Consultoria',
-  description: 'Multi Family Office independente e 100% fee-only para famílias com patrimônio a partir de US$ 100 mil.',
-  url: SITE, image: img(IMGS.city), priceRange: 'Fee-only', areaServed: ['BR', 'US', 'EU', 'CH', 'ID'],
-  knowsAbout: ['Multi Family Office', 'Gestão patrimonial', 'Planejamento sucessório', 'Internacionalização de patrimônio'],
-  availableLanguage: ['Portuguese', 'English', 'Spanish', 'French', 'Indonesian']
-};
-
-export default function Home() {
   return (
     <>
-      <JsonLd data={org} />
-      <HomeHero />
-      <Ticker />
-      <Stats />
-      <Thesis />
-      <Bento />
-      <WealthSimulator />
-      <SolutionsGrid />
-      <HowWeWork />
-      <BankerTeaser />
-      <CtaBand />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaOrg) }}
+      />
+      <HomeView />
     </>
   );
 }
