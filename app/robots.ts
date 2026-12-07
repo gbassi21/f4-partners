@@ -1,8 +1,16 @@
 import type { MetadataRoute } from 'next';
-import { SITE } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://f4partners.com.br';
+
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: '*', allow: '/', disallow: '/acesso' }, sitemap: `${SITE}/sitemap.xml` };
+  return {
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: ['/editar', '/editar/']
+    },
+    sitemap: `${SITE_URL}/sitemap.xml`
+  };
 }
