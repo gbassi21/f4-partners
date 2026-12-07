@@ -7,8 +7,8 @@ import './globals.css';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://f4partners.com.br';
 
 export const viewport: Viewport = {
-  themeColor: '#FFFFFF',
-  colorScheme: 'light',
+  themeColor: '#070B14',
+  colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1
 };
@@ -44,6 +44,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <SiteDataProvider>
+          <a
+            href="#conteudo"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[95] focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:font-bold focus:text-obsidian"
+          >
+            Ir para o conteúdo
+          </a>
           <LayoutShell>{children}</LayoutShell>
         </SiteDataProvider>
       </body>
