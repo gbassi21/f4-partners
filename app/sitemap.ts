@@ -1,14 +1,28 @@
 import type { MetadataRoute } from 'next';
-import { solutions } from '@/lib/content';
-import { LANGS, SITE } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://f4partners.com.br';
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages: [string, number][] = [['/', 1], ['/sobre', 0.8], ['/solucoes', 0.9], ...solutions.map((s) => [`/solucoes/${s.slug}`, 0.9] as [string, number]),
-    ['/diagnostico-360', 0.9], ['/bankers', 0.8], ['/educacao', 0.6], ['/insights', 0.7], ['/contato', 0.8], ['/privacidade', 0.3]];
-  return pages.map(([p, priority]) => ({
-    url: SITE + p, lastModified: new Date(), priority,
-    alternates: { languages: Object.fromEntries(LANGS.map((l) => [l, `${SITE}${p}?lang=${l}`])) }
+  const rotasPublicas = [
+    '',
+    '/dolarizacao',
+    '/planejamento-patrimonial',
+    '/consorcio',
+    '/seguros',
+    '/educacao-financeira',
+    '/sobre',
+    '/agendar',
+    '/privacidade'
+  ];
+
+  const agora = new Date();
+
+  return rotasPublicas.map((rota) => ({
+    url: `${SITE_URL}${rota}/`,
+    lastModified: agora,
+    changeFrequency: rota === '' ? 'weekly' : 'monthly',
+    priority: rota === '' ? 1 : rota === '/dolarizacao' || rota === '/agendar' ? 0.9 : 0.7
   }));
 }
