@@ -1,159 +1,180 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform
+} from 'framer-motion';
 import { buildWhatsAppHref, useSiteData } from './SiteDataProvider';
-
-/** Marca oficial F4 adaptada para fundo claro (azul-marinho) ou escuro (prata/branco), casada com "Partners" sem repetir "F4" */
-export function F4BrandLockup({
-  theme = 'light',
-  idPrefix = 'f4'
-}: {
-  theme?: 'light' | 'dark';
-  idPrefix?: string;
-}) {
-  const isLight = theme === 'light';
-  return (
-    <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
-      <svg className="h-[22px] w-auto shrink-0 sm:h-[24px]" viewBox="0 0 360 240" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id={`${idPrefix}-main`} x1="0" y1="0" x2="220" y2="240" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={isLight ? '#0B192C' : '#E2E8F0'} />
-            <stop offset="60%" stopColor={isLight ? '#162942' : '#FFFFFF'} />
-            <stop offset="100%" stopColor={isLight ? '#0B192C' : '#CBD5E1'} />
-          </linearGradient>
-          <linearGradient id={`${idPrefix}-ft`} x1="125" y1="12" x2="178" y2="30" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#000000" stopOpacity={0} />
-            <stop offset="100%" stopColor="#000000" stopOpacity={isLight ? 0.35 : 0.75} />
-          </linearGradient>
-          <linearGradient id={`${idPrefix}-fm`} x1="95" y1="108" x2="148" y2="126" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#000000" stopOpacity={0} />
-            <stop offset="100%" stopColor="#000000" stopOpacity={isLight ? 0.35 : 0.75} />
-          </linearGradient>
-          <linearGradient id={`${idPrefix}-diag`} x1="335" y1="19" x2="195" y2="190" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={isLight ? '#475569' : '#64748B'} />
-            <stop offset="100%" stopColor={isLight ? '#64748B' : '#94A3B8'} />
-          </linearGradient>
-          <linearGradient id={`${idPrefix}-sh`} x1="284" y1="169" x2="316" y2="169" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#000000" stopOpacity={0} />
-            <stop offset="100%" stopColor="#000000" stopOpacity={0.5} />
-          </linearGradient>
-        </defs>
-        <path d="M0 0 H200 L158 42 H49 V96 H170 L128 138 H49 V240 H0 V0 Z" fill={`url(#${idPrefix}-main)`} />
-        <polygon points="118,0 200,0 158,42 118,42" fill={`url(#${idPrefix}-ft)`} />
-        <polygon points="88,96 170,96 128,138 88,138" fill={`url(#${idPrefix}-fm)`} />
-        <polygon points="164,42 202,4 202,42" fill={isLight ? '#1E3A5F' : '#F8FAFC'} />
-        <polygon points="134,138 172,100 172,138" fill={isLight ? '#1E3A5F' : '#F8FAFC'} />
-        <path d="M296 19 H351 L234 149 H316 V190 H178 V142 L296 19 Z" fill={`url(#${idPrefix}-diag)`} />
-        <rect x="284" y="149" width="32" height="41" fill={`url(#${idPrefix}-sh)`} />
-        <polygon points="315,99 331,83 359,83 359,240 315,240" fill={`url(#${idPrefix}-main)`} />
-      </svg>
-      <span
-        className={`translate-y-[1px] font-heading text-[23px] font-bold leading-none tracking-[-0.02em] sm:text-[25px] ${
-          isLight ? 'text-[#8A6829]' : 'text-[#D4AF6A]'
-        }`}
-      >
-        Partners
-      </span>
-    </span>
-  );
-}
-
-export function WhatsAppIcon({ className = 'h-6 w-6 shrink-0' }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.98.58 3.82 1.58 5.38L2.5 22l4.76-1.06A9.96 9.96 0 0012.03 22C17.56 22 22 17.52 22 12S17.56 2 12.03 2zm5.82 14.18c-.24.68-1.42 1.3-1.96 1.38-.5.08-1.14.12-1.84-.12-.42-.14-.98-.32-1.68-.62-2.96-1.28-4.88-4.26-5.02-4.46-.14-.2-1.2-1.6-1.2-3.04 0-1.46.76-2.18 1.04-2.48.28-.3.6-.38.8-.38h.58c.18 0 .44-.08.68.52.24.6.84 2.06.92 2.22.08.16.12.34.02.54-.1.2-.14.34-.28.5-.14.16-.3.36-.42.48-.14.14-.3.3-.12.6.18.3.78 1.3 1.68 2.1 1.16 1.04 2.14 1.36 2.44 1.5.3.14.48.12.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.26.68-.16.28.1 1.78.84 2.08 1 .3.14.5.22.58.34.08.12.08.7-.16 1.38z" />
-    </svg>
-  );
-}
+import { EASE, F4Mark, FloatingWhatsApp, IntroCurtain, WhatsAppIcon } from './ui';
+import { ScrollProgress, SmoothScroll } from './SmoothScroll';
 
 const OUTROS_SERVICOS = [
-  ['/planejamento-patrimonial', 'Planejamento patrimonial'],
-  ['/consorcio', 'Consórcio'],
-  ['/seguros', 'Seguros'],
-  ['/educacao-financeira', 'Educação financeira']
+  ['01', '/planejamento-patrimonial', 'Planejamento patrimonial'],
+  ['02', '/consorcio', 'Consórcio'],
+  ['03', '/seguros', 'Seguros'],
+  ['04', '/educacao-financeira', 'Educação financeira']
 ] as const;
 
 export function LayoutShell({ children }: { children: ReactNode }) {
   const { data, hasDraft, cookieConsent, setCookieConsent } = useSiteData();
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [servicosOpen, setServicosOpen] = useState(false);
-
-  useEffect(() => {
-    setMenuOpen(false);
-    setServicosOpen(false);
-  }, [pathname]);
+  const reduce = useReducedMotion();
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
 
   const waHref = buildWhatsAppHref(data.config.whatsappNumero, data.config.whatsappMensagem);
-  const isAtivo = (rota: string) => pathname === rota || pathname === `${rota}/`;
+  const isAtivo = (h: string) => pathname === h || pathname === `${h}/`;
+
+  // Animação contínua da barra superior no computador: começa a diminuir suavemente antes de ganhar fundo sólido
+  const { scrollY } = useScroll();
+  const smoothY = useSpring(scrollY, { stiffness: 170, damping: 28, mass: 0.45 });
+
+  const headerPy = useTransform(smoothY, [0, 440], [24, 12]);
+  const barMaxWidth = useTransform(smoothY, [0, 480], [1340, 1120]);
+  const barHeight = useTransform(smoothY, [0, 440], [60, 52]);
+  const barPx = useTransform(smoothY, [0, 440], [16, 24]);
+  const navGap = useTransform(smoothY, [0, 440], [30, 18]);
+  const navFontSize = useTransform(smoothY, [0, 440], [16.5, 15]);
+  const logoScale = useTransform(smoothY, [0, 440], [1, 0.92]);
+  const ctaHeight = useTransform(smoothY, [0, 440], [44, 38]);
+  const ctaPx = useTransform(smoothY, [0, 440], [20, 16]);
+
+  const bgAlpha = useTransform(smoothY, [200, 580], [0, 0.93]);
+  const borderAlpha = useTransform(smoothY, [200, 580], [0, 0.14]);
+  const shadowAlpha = useTransform(smoothY, [240, 580], [0, 0.82]);
+  const blurPx = useTransform(smoothY, [200, 580], [0, 18]);
+
+  const barBg = useTransform(bgAlpha, (a) => `rgba(17, 24, 39, ${a.toFixed(3)})`);
+  const barBorder = useTransform(borderAlpha, (a) => `rgba(255, 255, 255, ${a.toFixed(3)})`);
+  const barShadow = useTransform(shadowAlpha, (a) => `0 18px 44px -16px rgba(0, 0, 0, ${a.toFixed(3)})`);
+  const barBackdrop = useTransform(blurPx, (b) => `blur(${b.toFixed(1)}px) saturate(140%)`);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && open) {
+        setOpen(false);
+        btn.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+  }, [open]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#1E293B]">
-      {/* Faixa superior discreta caso haja edições locais ativas no navegador */}
+    <SmoothScroll>
+      <IntroCurtain />
+      <ScrollProgress />
+
+      {/* Aviso discreto quando houver edições salvas neste navegador */}
       {hasDraft && pathname !== '/editar' && pathname !== '/editar/' && (
-        <div className="bg-[#FEF3C7] border-b border-[#F59E0B]/40 px-4 py-2 text-center text-sm text-[#78350F]">
-          Você está visualizando rascunhos salvos no painel de edição deste navegador.{' '}
-          <Link href="/editar" className="font-semibold underline">
+        <div className="relative z-[55] border-b border-gold/30 bg-[#131B2E] px-4 py-2 text-center text-xs text-gold-light">
+          Visualizando edições salvas no painel deste navegador.{' '}
+          <Link href="/editar" className="font-semibold text-gold underline">
             Abrir painel /editar
           </Link>
         </div>
       )}
 
-      {/* Cabeçalho Claro, Limpo e com Fonte Grande */}
-      <header className="sticky top-0 z-40 border-b border-[#DCE3EC] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
-          <Link href="/" aria-label="F4 Partners — Página inicial" className="py-1">
-            <F4BrandLockup theme="light" idPrefix="hdr" />
-          </Link>
+      {/* Barra Superior Animada F4 Partners */}
+      <motion.header
+        style={reduce ? undefined : { paddingTop: headerPy, paddingBottom: headerPy }}
+        className="fixed inset-x-0 top-0 z-50 px-4 sm:px-6 lg:px-9"
+      >
+        <motion.div
+          style={
+            reduce
+              ? undefined
+              : {
+                  maxWidth: barMaxWidth,
+                  height: barHeight,
+                  paddingLeft: barPx,
+                  paddingRight: barPx,
+                  backgroundColor: barBg,
+                  borderColor: barBorder,
+                  boxShadow: barShadow,
+                  backdropFilter: barBackdrop,
+                  WebkitBackdropFilter: barBackdrop
+                }
+          }
+          className="mx-auto flex items-center justify-between gap-4 rounded-full border border-transparent"
+        >
+          {/* Logo oficial F4 + Partners (sem repetir F4 em texto) */}
+          <motion.div style={reduce ? undefined : { scale: logoScale }} className="origin-left shrink-0">
+            <Link
+              href="/"
+              className="group flex items-center gap-2.5 whitespace-nowrap transition-opacity hover:opacity-85"
+              aria-label="F4 Partners — Página inicial"
+            >
+              <F4Mark idPrefix="hdr-f4" className="h-[20px] w-auto sm:h-[21px]" />
+              <span className="translate-y-[1px] font-heading text-[21px] font-semibold leading-none tracking-[-0.02em] text-gold sm:text-[22px]">
+                Partners
+              </span>
+            </Link>
+          </motion.div>
 
-          {/* Menu Desktop (>= 1080px) */}
-          <nav className="hidden items-center gap-6 min-[1080px]:flex" aria-label="Menu principal">
+          {/* Menu Desktop (>= 1100px) */}
+          <motion.nav
+            style={reduce ? undefined : { columnGap: navGap, fontSize: navFontSize }}
+            className="hidden items-center font-medium min-[1100px]:flex"
+            aria-label="Menu principal"
+          >
             <Link
               href="/dolarizacao"
-              className={`py-2 text-[17px] font-semibold transition-colors ${
-                isAtivo('/dolarizacao') ? 'text-[#8A6829] underline underline-offset-8' : 'text-[#0B192C] hover:text-[#8A6829]'
+              className={`whitespace-nowrap py-1.5 transition-colors hover:text-gold ${
+                isAtivo('/dolarizacao') ? 'text-gold' : 'text-ink'
               }`}
             >
               Dolarização
             </Link>
 
-            <div
-              className="relative"
-              onMouseEnter={() => setServicosOpen(true)}
-              onMouseLeave={() => setServicosOpen(false)}
-            >
+            {/* Menu suspenso "A F4 também ajuda com" no padrão escuro e dourado */}
+            <div className="group relative">
               <button
                 type="button"
-                aria-expanded={servicosOpen}
-                onClick={() => setServicosOpen((v) => !v)}
-                className="inline-flex cursor-pointer items-center gap-1.5 py-2 text-[17px] font-semibold text-[#0B192C] hover:text-[#8A6829]"
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap py-1.5 text-ink transition-colors group-hover:text-gold"
               >
                 <span>Outros serviços</span>
-                <span aria-hidden="true" className="text-sm text-[#8A6829]">▾</span>
+                <svg className="h-3.5 w-3.5 text-gold transition-transform duration-300 group-hover:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6l4 4 4-4" />
+                </svg>
               </button>
-
-              {servicosOpen && (
-                <div className="absolute left-0 top-full w-72 pt-2">
-                  <div className="rounded-2xl border border-[#DCE3EC] bg-white p-2 shadow-xl">
-                    {OUTROS_SERVICOS.map(([href, label]) => (
-                      <Link
-                        key={href}
-                        href={href}
-                        className="block rounded-xl px-4 py-3 text-[16px] font-medium text-[#0F172A] hover:bg-[#F7F8FA] hover:text-[#8A6829]"
-                      >
-                        {label}
-                      </Link>
-                    ))}
-                  </div>
+              <div className="invisible absolute left-1/2 top-full w-80 -translate-x-1/2 pt-4 opacity-0 transition duration-300 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                <div className="rounded-2xl border border-white/12 bg-[#0D1424]/98 p-2.5 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.92)] backdrop-blur-xl">
+                  <p className="px-3.5 pb-2 pt-1 font-heading text-[11px] font-bold uppercase tracking-widest text-gold/80">
+                    A F4 também ajuda com
+                  </p>
+                  {OUTROS_SERVICOS.map(([num, href, label]) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-[15px] font-medium text-ink/90 transition hover:bg-white/[0.06] hover:text-gold"
+                    >
+                      <span className="font-heading text-xs font-bold text-gold/80">{num}</span>
+                      <span>{label}</span>
+                    </Link>
+                  ))}
                 </div>
-              )}
+              </div>
             </div>
 
             <Link
               href="/sobre"
-              className={`py-2 text-[17px] font-semibold transition-colors ${
-                isAtivo('/sobre') ? 'text-[#8A6829] underline underline-offset-8' : 'text-[#0B192C] hover:text-[#8A6829]'
+              className={`whitespace-nowrap py-1.5 transition-colors hover:text-gold ${
+                isAtivo('/sobre') ? 'text-gold' : 'text-ink'
               }`}
             >
               Sobre nós
@@ -161,172 +182,265 @@ export function LayoutShell({ children }: { children: ReactNode }) {
 
             <Link
               href="/agendar"
-              className={`py-2 text-[17px] font-semibold transition-colors ${
-                isAtivo('/agendar') ? 'text-[#8A6829] underline underline-offset-8' : 'text-[#0B192C] hover:text-[#8A6829]'
+              className={`whitespace-nowrap py-1.5 transition-colors hover:text-gold ${
+                isAtivo('/agendar') ? 'text-gold' : 'text-ink'
               }`}
             >
               Agendar conversa
             </Link>
 
-            {/* Área do cliente: link externo exclusivo no menu e no rodapé */}
+            {/* Área do cliente: link exclusivo no menu e no rodapé */}
             <a
               href={data.config.linkAreaCliente}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-xl border border-[#CBD5E1] px-4 py-2 text-[16px] font-semibold text-[#0B192C] hover:border-[#0B192C] hover:bg-[#F7F8FA]"
+              className="whitespace-nowrap rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-[14px] font-medium text-ink/90 transition hover:border-gold/50 hover:text-gold"
             >
               Área do cliente ↗
             </a>
-          </nav>
+          </motion.nav>
 
-          {/* Botão Menu Celular / Tablet */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-expanded={menuOpen}
-            aria-controls="menu-celular"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[#0B192C] px-4 py-2 font-heading text-[16px] font-bold text-[#0B192C] min-[1080px]:hidden"
+          {/* Botão principal à direita + Botão menu celular */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <motion.a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={reduce ? undefined : { height: ctaHeight, paddingLeft: ctaPx, paddingRight: ctaPx }}
+              className="hidden sm:inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#E3CCA0] via-[#C9A86A] to-[#A98B52] font-heading text-[13px] font-bold text-[#070B14] shadow-[0_10px_28px_-10px_rgba(201,168,106,0.65)] transition-transform duration-300 hover:scale-[1.03]"
+            >
+              <WhatsAppIcon className="h-4 w-4 shrink-0" />
+              <span className="whitespace-nowrap">Conversar no WhatsApp</span>
+            </motion.a>
+
+            <button
+              ref={btn}
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              aria-controls="menu-mobile"
+              aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+              className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-white/18 bg-surface/90 backdrop-blur min-[1100px]:hidden"
+            >
+              <span className="relative block h-3.5 w-5">
+                <span
+                  className={`absolute left-0 top-0 h-[1.8px] w-full bg-ink transition-transform duration-500 ${
+                    open ? 'translate-y-[6px] rotate-45' : ''
+                  }`}
+                />
+                <span
+                  className={`absolute bottom-0 left-0 h-[1.8px] w-full bg-ink transition-transform duration-500 ${
+                    open ? '-translate-y-[6px] -rotate-45' : ''
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+        </motion.div>
+      </motion.header>
+
+      {/* Menu Celular em tela cheia com abertura animada e letras grandes */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="menu-mobile"
+            key="menu"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.55, ease: EASE }}
+            className="fixed inset-0 z-40 overflow-y-auto bg-[#070B14] px-6 pb-14 pt-28 min-[1100px]:hidden"
           >
-            <span>{menuOpen ? 'Fechar' : 'Menu'}</span>
-            <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
-          </button>
-        </div>
-
-        {/* Painel de Menu Celular com botões grandes e fáceis de tocar */}
-        {menuOpen && (
-          <div id="menu-celular" className="border-t border-[#DCE3EC] bg-white px-5 pb-8 pt-4 min-[1080px]:hidden">
-            <nav className="mx-auto flex max-w-xl flex-col divide-y divide-[#E2E8F0]" aria-label="Menu celular">
-              <Link href="/" className="py-4 text-[19px] font-semibold text-[#0B192C]">
-                Início
-              </Link>
-              <Link href="/dolarizacao" className="py-4 text-[19px] font-semibold text-[#0B192C]">
-                Dolarização (como funciona e riscos)
-              </Link>
-              {OUTROS_SERVICOS.map(([href, label]) => (
-                <Link key={href} href={href} className="py-4 text-[18px] font-medium text-[#1E293B]">
-                  {label}
-                </Link>
+            <nav className="mx-auto flex max-w-lg flex-col" aria-label="Menu celular">
+              {[
+                ['/', 'Início'],
+                ['/dolarizacao', 'Dolarização (como funciona e riscos)'],
+                ['/planejamento-patrimonial', 'Planejamento patrimonial'],
+                ['/consorcio', 'Consórcio'],
+                ['/seguros', 'Seguros'],
+                ['/educacao-financeira', 'Educação financeira'],
+                ['/sobre', 'Sobre nós'],
+                ['/agendar', 'Agendar conversa']
+              ].map(([href, label], i) => (
+                <motion.div
+                  key={href}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.08 + i * 0.035, duration: 0.42, ease: EASE }}
+                >
+                  <Link
+                    href={href}
+                    className="block border-b border-white/10 py-4 font-heading text-[20px] font-semibold text-ink transition hover:text-gold"
+                  >
+                    {label}
+                  </Link>
+                </motion.div>
               ))}
-              <Link href="/sobre" className="py-4 text-[19px] font-semibold text-[#0B192C]">
-                Sobre nós
-              </Link>
-              <Link href="/agendar" className="py-4 text-[19px] font-semibold text-[#0B192C]">
-                Agendar conversa
-              </Link>
-              <a
-                href={data.config.linkAreaCliente}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-4 text-[19px] font-semibold text-[#8A6829]"
+
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.38, duration: 0.42, ease: EASE }}
               >
-                Área do cliente (Global Link Capital) ↗
-              </a>
-            </nav>
-            <div className="mx-auto mt-6 max-w-xl">
-              <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn-whatsapp w-full text-center">
+                <a
+                  href={data.config.linkAreaCliente}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block border-b border-white/10 py-4 font-heading text-[20px] font-semibold text-gold"
+                >
+                  Área do cliente (Global Link Capital) ↗
+                </a>
+              </motion.div>
+
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-8 w-full">
                 <WhatsAppIcon />
                 <span>{data.config.textoBotaoWhatsapp}</span>
               </a>
-            </div>
-          </div>
+            </nav>
+          </motion.div>
         )}
-      </header>
+      </AnimatePresence>
 
-      {/* Conteúdo Principal */}
-      <main id="conteudo" className="flex-1">
-        {children}
-      </main>
+      {/* Conteúdo principal */}
+      <main id="conteudo">{children}</main>
 
-      {/* Rodapé Legal de Alto Contraste */}
-      <footer className="mt-20 bg-[#0B192C] text-[#F8FAFC]">
-        <div className="mx-auto max-w-6xl px-5 py-16">
-          {/* Aviso de Riscos Fixo no Rodapé (Obrigatório no escopo) */}
-          <div className="mb-12 rounded-2xl border border-[#D4AF6A]/35 bg-[#122640] p-6 sm:p-7">
-            <p className="font-heading text-sm font-bold uppercase tracking-wider text-[#D4AF6A] mb-2">
-              Aviso importante sobre riscos
-            </p>
-            <p className="text-[17px] leading-relaxed text-[#F1F5F9]">
-              {data.config.avisoRiscosFixo}
-            </p>
+      {/* Rodapé Institucional F4 Partners com moldura arredondada, marca d'água e Aviso Fixo de Riscos */}
+      <div className="px-2 pb-2 pt-16">
+        <footer className="relative overflow-hidden rounded-[28px] border border-gold/25 bg-[#05080f]">
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -right-20 -bottom-24 h-[140%] w-[32%] rotate-[28deg] bg-gradient-to-t from-gold/[0.07] via-gold/[0.02] to-transparent" />
           </div>
 
-          <div className="grid gap-10 md:grid-cols-12">
-            <div className="md:col-span-5 space-y-4">
-              <Link href="/" aria-label="F4 Partners — Início">
-                <F4BrandLockup theme="dark" idPrefix="ftr" />
-              </Link>
-              <p className="text-[17px] leading-relaxed text-[#CBD5E1] max-w-md pt-2">
-                Orientação educacional com 20 anos de experiência no mercado financeiro. Clareza sobre caminhos, custos e riscos — a decisão é sempre sua.
-              </p>
-              <div className="pt-2">
-                <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn-whatsapp">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-10 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-heading text-[19vw] font-bold leading-none text-white/[0.022]"
+          >
+            PARTNERS
+          </div>
+
+          <div className="relative mx-auto max-w-[1320px] px-6 pt-16 pb-10 sm:px-10">
+            {/* Aviso Fixo Obrigatório de Riscos no Rodapé */}
+            <div className="mb-14 rounded-2xl border border-gold/30 bg-[#0B1221]/90 p-6 sm:p-7">
+              <p className="eyebrow mb-2.5">Aviso importante sobre riscos e caráter educacional</p>
+              <p className="text-[17px] leading-relaxed text-ink/95">{data.config.avisoRiscosFixo}</p>
+            </div>
+
+            <div className="grid gap-12 pb-12 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-3 transition-opacity hover:opacity-85"
+                  aria-label="F4 Partners — Início"
+                >
+                  <F4Mark idPrefix="ftr-f4" className="h-[24px] w-auto" />
+                  <span className="translate-y-[1px] font-heading text-[26px] font-semibold leading-none tracking-[-0.02em] text-gold">
+                    Partners
+                  </span>
+                </Link>
+                <p className="mt-5 max-w-md text-[17px] leading-relaxed text-muted">
+                  Orientação educacional com 20 anos de experiência no mercado financeiro para diversificar em dólar com clareza sobre os riscos. A decisão é sempre sua.
+                </p>
+                <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-7">
                   <WhatsAppIcon />
                   <span>{data.config.textoBotaoWhatsapp}</span>
                 </a>
               </div>
-            </div>
 
-            <div className="md:col-span-4">
-              <h2 className="font-heading text-[18px] font-bold text-[#D4AF6A] mb-4">Como ajudamos</h2>
-              <ul className="space-y-3 text-[17px] text-[#E2E8F0]">
-                <li><Link href="/dolarizacao" className="hover:underline">Dolarização</Link></li>
-                <li><Link href="/planejamento-patrimonial" className="hover:underline">Planejamento patrimonial</Link></li>
-                <li><Link href="/consorcio" className="hover:underline">Consórcio</Link></li>
-                <li><Link href="/seguros" className="hover:underline">Seguros</Link></li>
-                <li><Link href="/educacao-financeira" className="hover:underline">Educação financeira</Link></li>
-              </ul>
-            </div>
+              <div className="md:col-span-4">
+                <h2 className="mb-5 font-heading text-[16px] font-bold uppercase tracking-wider text-gold">
+                  Como ajudamos
+                </h2>
+                <ul className="space-y-3.5 text-[17px] text-muted">
+                  <li>
+                    <Link className="transition hover:text-gold" href="/dolarizacao">
+                      Dolarização (como funciona e riscos)
+                    </Link>
+                  </li>
+                  {OUTROS_SERVICOS.map(([, href, label]) => (
+                    <li key={href}>
+                      <Link className="transition hover:text-gold" href={href}>
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-            <div className="md:col-span-3">
-              <h2 className="font-heading text-[18px] font-bold text-[#D4AF6A] mb-4">Institucional</h2>
-              <ul className="space-y-3 text-[17px] text-[#E2E8F0]">
-                <li><Link href="/sobre" className="hover:underline">Sobre nós</Link></li>
-                <li><Link href="/agendar" className="hover:underline">Agendar conversa</Link></li>
-                <li>
-                  <a href={data.config.linkAreaCliente} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                    Área do cliente ↗
-                  </a>
-                </li>
-                <li><Link href="/privacidade" className="hover:underline">Política de privacidade, termos e riscos</Link></li>
-              </ul>
+              <div className="md:col-span-3">
+                <h2 className="mb-5 font-heading text-[16px] font-bold uppercase tracking-wider text-gold">
+                  Institucional &amp; Legal
+                </h2>
+                <ul className="space-y-3.5 text-[17px] text-muted">
+                  <li>
+                    <Link className="transition hover:text-gold" href="/sobre">
+                      Sobre nós (sócios e trajetória)
+                    </Link>
+                  </li>
+                  <li>
+                    <Link className="transition hover:text-gold" href="/agendar">
+                      Agendar conversa
+                    </Link>
+                  </li>
+                  <li>
+                    <a
+                      href={data.config.linkAreaCliente}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="transition hover:text-gold"
+                    >
+                      Área do cliente ↗
+                    </a>
+                  </li>
+                  <li>
+                    <Link className="transition hover:text-gold" href="/privacidade">
+                      Política de privacidade, termos e riscos
+                    </Link>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
 
-          <div className="mt-12 border-t border-white/15 pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[15px] text-[#94A3B8]">
-            <p>© {new Date().getFullYear()} F4 Partners. Todos os direitos reservados.</p>
-            <Link href="/editar" className="text-[#CBD5E1] hover:text-white underline">
-              Painel de edição de textos (/editar)
-            </Link>
+          <div className="relative border-t border-line">
+            <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-4 px-6 py-7 text-[15px] text-muted/85 sm:flex-row sm:items-center sm:px-10">
+              <p>© {new Date().getFullYear()} F4 Partners. Todos os direitos reservados.</p>
+              <Link href="/editar" className="text-gold/85 underline transition hover:text-gold">
+                Painel de edição sem código (/editar)
+              </Link>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
-      {/* Banner de Cookies Obrigatório (LGPD) com letras legíveis e botões grandes */}
+      <FloatingWhatsApp />
+
+      {/* Banner de Cookies Obrigatório (LGPD) no padrão escuro e dourado da F4 */}
       {cookieConsent === 'pending' && (
         <div
           role="region"
           aria-label="Aviso de privacidade e cookies"
-          className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-[#0B192C] bg-white p-5 shadow-[0_-12px_32px_rgba(15,23,42,0.14)]"
+          className="fixed inset-x-3 bottom-3 z-[75] mx-auto max-w-5xl rounded-2xl border border-gold/35 bg-[#0B1221]/96 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-6"
         >
-          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-            <p className="text-[16px] leading-relaxed text-[#1E293B] max-w-3xl">
-              Utilizamos cookies essenciais para o funcionamento do site e, com a sua permissão, métricas anônimas de visitação conforme a nossa{' '}
-              <Link href="/privacidade" className="font-semibold text-[#0B192C] underline">
+          <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+            <p className="max-w-2xl text-[16px] leading-relaxed text-ink/90">
+              Utilizamos cookies essenciais para o funcionamento do site e, com a sua autorização, métricas anônimas de visitação conforme a nossa{' '}
+              <Link href="/privacidade" className="font-semibold text-gold underline">
                 Política de Privacidade (LGPD)
-              </Link>.
+              </Link>
+              .
             </p>
-            <div className="flex flex-wrap gap-3 shrink-0">
+            <div className="flex shrink-0 flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => setCookieConsent('essential')}
-                className="min-h-[48px] cursor-pointer rounded-xl border-2 border-[#CBD5E1] bg-white px-5 py-2.5 font-heading text-[16px] font-semibold text-[#0F172A] hover:border-[#0B192C]"
+                className="min-h-[48px] cursor-pointer rounded-full border border-white/20 bg-white/[0.04] px-5 py-2 font-heading text-[15px] font-semibold text-ink transition hover:border-gold/50"
               >
                 Apenas essenciais
               </button>
               <button
                 type="button"
                 onClick={() => setCookieConsent('accepted')}
-                className="min-h-[48px] cursor-pointer rounded-xl bg-[#0B192C] px-6 py-2.5 font-heading text-[16px] font-semibold text-white hover:bg-[#162942]"
+                className="min-h-[48px] cursor-pointer rounded-full bg-gradient-to-br from-[#E3CCA0] via-[#C9A86A] to-[#A98B52] px-6 py-2 font-heading text-[15px] font-bold text-[#070B14] shadow-lg"
               >
                 Aceitar cookies
               </button>
@@ -334,6 +448,6 @@ export function LayoutShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-    </div>
+    </SmoothScroll>
   );
-      }
+                  }
