@@ -121,11 +121,11 @@ export function HomeView() {
             <p className="mt-4 text-[15px] font-medium text-gold/90">{h.heroMicrocopy}</p>
 
             {/* Cartão flutuante ilustrativo de organização multimoeda */}
-            <div className="absolute bottom-16 right-8 hidden w-80 animate-float xl:block">
-              <div className="glass rounded-2xl p-5 shadow-2xl">
-                <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted">
+            <div className="absolute bottom-16 right-8 hidden w-[340px] animate-float xl:block">
+              <div className="glass rounded-[24px] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_48px_-16px_rgba(0,0,0,0.8)]">
+                <div className="mb-4 flex items-center justify-between gap-3 text-xs text-muted">
                   <span>Organização patrimonial (ilustrativo)</span>
-                  <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald/15 px-2.5 py-0.5 font-semibold text-emerald">
+                  <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald/25 bg-emerald/12 px-3 py-1 font-semibold text-emerald">
                     visão global
                   </span>
                 </div>

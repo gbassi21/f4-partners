@@ -649,126 +649,137 @@ export function ServiceDiagram({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-[#0B1222] via-[#090F1D] to-[#060A13] p-6 sm:p-8 ${className}`}
+      className={`relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0D1527] via-[#090F1D] to-[#060A13] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_48px_-20px_rgba(0,0,0,0.75)] sm:p-8 ${className}`}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-40"
+        className="pointer-events-none absolute inset-0 opacity-45"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 80% 20%, rgba(201,168,106,0.18), transparent 55%), radial-gradient(circle at 15% 85%, rgba(16,185,129,0.12), transparent 50%)'
+            'radial-gradient(circle at 85% 15%, rgba(201,168,106,0.16), transparent 55%), radial-gradient(circle at 15% 88%, rgba(16,185,129,0.1), transparent 50%)'
         }}
       />
 
       {type === 'internacional' && (
-        <div className="relative space-y-5">
-          <div className="flex items-center justify-between">
+        <div className="relative space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="eyebrow">Arquitetura da Diversificação</span>
-            <span className="rounded-full border border-gold/35 bg-gold/10 px-3 py-1 text-xs font-semibold text-gold">
+            <span className="rounded-full border border-gold/35 bg-gold/10 px-4 py-1.5 text-[12px] font-semibold tracking-[0.02em] text-gold">
               Visão Multimoeda
             </span>
           </div>
-          <svg viewBox="0 0 420 210" className="w-full" fill="none" aria-hidden="true">
-            <rect x="14" y="55" width="122" height="100" rx="16" fill="#0F172A" stroke="rgba(255,255,255,0.14)" />
-            <text x="75" y="92" textAnchor="middle" fill="#CBD5E1" fontSize="12" fontWeight="600">
-              Patrimônio Local
-            </text>
-            <text x="75" y="116" textAnchor="middle" fill="#F8FAFC" fontSize="18" fontWeight="700">
-              BRL · Brasil
-            </text>
-            <text x="75" y="137" textAnchor="middle" fill="#10B981" fontSize="11">
-              Liquidez e cotidiano
-            </text>
 
-            <path d="M142 105 H268" stroke="#C9A86A" strokeWidth="1.8" strokeDasharray="5 5" />
-            <circle cx="205" cy="105" r="22" fill="#0B1221" stroke="#C9A86A" strokeWidth="1.5" />
-            <text x="205" y="109" textAnchor="middle" fill="#C9A86A" fontSize="11" fontWeight="700">
-              Câmbio
-            </text>
+          <div className="space-y-3.5">
+            {/* Nó de origem: Patrimônio Local (raio concêntrico 16px dentro do container de 28px, respiro amplo 20x18px) */}
+            <div className="rounded-2xl border border-white/[0.09] bg-[#070B14]/90 px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[12.5px] font-medium tracking-[0.03em] text-muted">Patrimônio Local</p>
+                  <p className="mt-1 font-heading text-[19px] font-bold tracking-[-0.015em] text-ink">
+                    BRL · Brasil
+                  </p>
+                </div>
+                <span className="rounded-full border border-emerald/25 bg-emerald/10 px-3.5 py-1.5 text-[12px] font-semibold text-emerald">
+                  Liquidez e cotidiano
+                </span>
+              </div>
+            </div>
 
-            <rect x="274" y="30" width="132" height="66" rx="14" fill="#0F172A" stroke="rgba(201,168,106,0.45)" />
-            <text x="340" y="58" textAnchor="middle" fill="#C9A86A" fontSize="15" fontWeight="700">
-              USD · Moeda Forte
-            </text>
-            <text x="340" y="78" textAnchor="middle" fill="#CBD5E1" fontSize="11">
-              Titularidade própria
-            </text>
+            {/* Conector de câmbio com amplo respiro horizontal e vertical (nunca espreme o rótulo) */}
+            <div className="flex items-center gap-3 px-2 py-0.5" aria-hidden="true">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gold/45 to-gold/45" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-[#0B1221] px-4 py-1.5 font-heading text-[12px] font-semibold tracking-[0.03em] text-gold shadow-sm">
+                <span>Câmbio regulado</span>
+                <span className="text-gold/70">↓</span>
+              </span>
+              <div className="h-px flex-1 bg-gradient-to-l from-transparent via-gold/45 to-gold/45" />
+            </div>
 
-            <rect x="274" y="114" width="132" height="66" rx="14" fill="#0F172A" stroke="rgba(255,255,255,0.14)" />
-            <text x="340" y="142" textAnchor="middle" fill="#F8FAFC" fontSize="13" fontWeight="600">
-              Custos &amp; Riscos
-            </text>
-            <text x="340" y="162" textAnchor="middle" fill="#CBD5E1" fontSize="11">
-              Spread · IOF · Oscilação
-            </text>
-          </svg>
-          <div className="grid grid-cols-3 gap-2.5 text-center text-xs text-muted">
-            <div className="rounded-xl border border-line bg-obsidian/65 px-2.5 py-2">Compreensão prévia</div>
-            <div className="rounded-xl border border-line bg-obsidian/65 px-2.5 py-2">Canais regulados</div>
-            <div className="rounded-xl border border-line bg-obsidian/65 px-2.5 py-2">Autonomia total</div>
+            {/* Nós de destino e avaliação com padding generoso (px-5 py-4) */}
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="rounded-2xl border border-gold/35 bg-[#070B14]/90 px-5 py-4 shadow-[inset_0_1px_0_rgba(201,168,106,0.12)]">
+                <p className="text-[12px] font-medium tracking-[0.03em] text-gold/85">Parcela Internacional</p>
+                <p className="mt-1 font-heading text-[17.5px] font-bold tracking-[-0.015em] text-gold">
+                  USD · Moeda Forte
+                </p>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
+                  Titularidade própria
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-white/[0.09] bg-[#070B14]/90 px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+                <p className="text-[12px] font-medium tracking-[0.03em] text-muted">Leitura Prévia</p>
+                <p className="mt-1 font-heading text-[17.5px] font-bold tracking-[-0.015em] text-ink">
+                  Custos &amp; Riscos
+                </p>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
+                  Spread · IOF · Oscilação
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-2.5 sm:grid-cols-3">
+            {['Compreensão prévia', 'Canais regulados', 'Autonomia total'].map((pill) => (
+              <div
+                key={pill}
+                className="rounded-xl border border-white/[0.07] bg-[#070B14]/70 px-4 py-2.5 text-center text-[12.5px] font-medium tracking-[0.01em] text-muted"
+              >
+                {pill}
+              </div>
+            ))}
           </div>
         </div>
       )}
 
       {type === 'patrimonio' && (
-        <div className="relative space-y-4">
+        <div className="relative space-y-5">
           <span className="eyebrow">Mapa Patrimonial Consolidado</span>
-          <svg viewBox="0 0 420 190" className="w-full" fill="none" aria-hidden="true">
-            <circle cx="210" cy="95" r="38" fill="#0F172A" stroke="#C9A86A" strokeWidth="1.8" />
-            <text x="210" y="92" textAnchor="middle" fill="#C9A86A" fontSize="12" fontWeight="700">
-              Família &amp;
-            </text>
-            <text x="210" y="108" textAnchor="middle" fill="#F8FAFC" fontSize="12" fontWeight="700">
-              Objetivos
-            </text>
+
+          <div className="rounded-2xl border border-gold/35 bg-[#070B14]/90 px-5 py-4 text-center shadow-[inset_0_1px_0_rgba(201,168,106,0.12)]">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-gold">Núcleo de Decisão</p>
+            <p className="mt-1 font-heading text-[18px] font-bold tracking-[-0.015em] text-ink">
+              Família &amp; Objetivos de Longo Prazo
+            </p>
+          </div>
+
+          <div className="grid gap-3.5 sm:grid-cols-2">
             {[
-              [66, 42, 'Imóveis & Bens'],
-              [354, 42, 'Reservas & Liquidez'],
-              [66, 150, 'Compromissos'],
-              [354, 150, 'Diálogo Jurídico/Contábil']
-            ].map(([x, y, label], idx) => (
-              <g key={idx}>
-                <line
-                  x1={210 + (Number(x) < 210 ? -34 : 34)}
-                  y1={95 + (Number(y) < 95 ? -20 : 20)}
-                  x2={Number(x) + (Number(x) < 210 ? 52 : -52)}
-                  y2={Number(y)}
-                  stroke="rgba(201,168,106,0.4)"
-                  strokeDasharray="4 4"
-                />
-                <rect
-                  x={Number(x) - 58}
-                  y={Number(y) - 22}
-                  width="116"
-                  height="44"
-                  rx="11"
-                  fill="#0F172A"
-                  stroke="rgba(255,255,255,0.14)"
-                />
-                <text x={Number(x)} y={Number(y) + 4} textAnchor="middle" fill="#E2E8F0" fontSize="10.5" fontWeight="600">
-                  {label}
-                </text>
-              </g>
+              ['Imóveis & Bens', 'Visão organizada do patrimônio'],
+              ['Reservas & Liquidez', 'Disponibilidade e tranquilidade'],
+              ['Compromissos', 'Prazos e fluxo familiar'],
+              ['Diálogo Técnico', 'Pauta clara para jurídico e contábil']
+            ].map(([titulo, sub]) => (
+              <div
+                key={titulo}
+                className="rounded-2xl border border-white/[0.09] bg-[#070B14]/85 px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+              >
+                <p className="font-heading text-[16px] font-bold tracking-[-0.01em] text-ink">{titulo}</p>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{sub}</p>
+              </div>
             ))}
-          </svg>
+          </div>
         </div>
       )}
 
       {type === 'consorcio' && (
-        <div className="relative space-y-4">
+        <div className="relative space-y-5">
           <span className="eyebrow">Leitura de Regras e Custos</span>
-          <div className="space-y-3 pt-2">
+          <div className="space-y-3.5">
             {[
               ['Taxa de administração diluída', 'Avaliada no custo total', '72%'],
-              ['Índice de reajuste anual (INCC/IPCA)', 'Simulado no orçamento', '54%'],
+              ['Reajuste anual (INCC / IPCA)', 'Simulado no orçamento', '54%'],
               ['Assembleias: sorteio ou lance', 'Sem promessa de data fixa', '88%']
             ].map(([t, s, w]) => (
-              <div key={t} className="rounded-2xl border border-line bg-obsidian/75 p-3.5">
-                <div className="flex items-center justify-between text-xs">
+              <div
+                key={t}
+                className="rounded-2xl border border-white/[0.09] bg-[#070B14]/85 px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[13.5px]">
                   <span className="font-semibold text-ink">{t}</span>
-                  <span className="text-gold">{s}</span>
+                  <span className="text-[12.5px] font-medium text-gold">{s}</span>
                 </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
                   <div className="h-full rounded-full bg-gradient-to-r from-gold-dark to-gold-light" style={{ width: w }} />
                 </div>
               </div>
@@ -778,46 +789,52 @@ export function ServiceDiagram({
       )}
 
       {type === 'seguros' && (
-        <div className="relative space-y-4">
-          <span className="eyebrow">Camadas de Proteção Familiar</span>
-          <svg viewBox="0 0 420 185" className="w-full" fill="none" aria-hidden="true">
-            <path
-              d="M210 18 L286 48 V102 C286 138 253 163 210 176 C167 163 134 138 134 102 V48 L210 18 Z"
-              fill="rgba(201,168,106,0.09)"
-              stroke="#C9A86A"
-              strokeWidth="1.8"
-            />
-            <path
-              d="M210 42 L262 63 V100 C262 125 239 143 210 153 C181 143 158 125 158 100 V63 L210 42 Z"
-              fill="rgba(16,185,129,0.08)"
-              stroke="#10B981"
-              strokeWidth="1.4"
-            />
-            <text x="210" y="96" textAnchor="middle" fill="#F8FAFC" fontSize="13" fontWeight="700">
-              Coberturas
-            </text>
-            <text x="210" y="114" textAnchor="middle" fill="#CBD5E1" fontSize="10.5">
-              Carências &amp; Exclusões
-            </text>
-          </svg>
+        <div className="relative space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="eyebrow">Camadas de Proteção Familiar</span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-gold/35 bg-gold/10 text-gold">
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v5.5c0 4.6-3 8.4-7 9.5-4-1.1-7-4.9-7-9.5V6l7-3z" />
+              </svg>
+            </span>
+          </div>
+
+          <div className="space-y-3.5">
+            {[
+              ['Necessidade real da família', 'Dimensionamento de despesas, dependentes e reserva'],
+              ['Coberturas e liquidez', 'Compreensão de indenizações em vida e amparo sucessório'],
+              ['Carências, limites e exclusões', 'Leitura atenta das condições gerais antes da contratação']
+            ].map(([titulo, desc]) => (
+              <div
+                key={titulo}
+                className="rounded-2xl border border-white/[0.09] bg-[#070B14]/85 px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+              >
+                <p className="font-heading text-[16px] font-bold tracking-[-0.01em] text-ink">{titulo}</p>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
       {(type === 'educacao' || type === 'sobre' || type === 'institucional') && (
-        <div className="relative space-y-4">
+        <div className="relative space-y-5">
           <span className="eyebrow">
             {type === 'sobre' ? 'Princípios de Atuação F4' : 'Método de Decisão Consciente'}
           </span>
-          <div className="grid gap-3 sm:grid-cols-3 pt-2">
+          <div className="grid gap-3.5 sm:grid-cols-3">
             {[
               ['01', 'Compreender', 'Conceitos, mecanismos e alternativas sem jargões.'],
               ['02', 'Avaliar', 'Custos totais, liquidez, obrigações e riscos reais.'],
               ['03', 'Decidir', 'Escolha autônoma e consciente no ritmo da família.']
             ].map(([n, t, d]) => (
-              <div key={n} className="rounded-2xl border border-line bg-obsidian/75 p-4">
-                <span className="font-heading text-xs font-bold text-gold">{n}</span>
-                <p className="mt-1.5 font-heading text-base font-bold text-ink">{t}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">{d}</p>
+              <div
+                key={n}
+                className="rounded-2xl border border-white/[0.09] bg-[#070B14]/85 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+              >
+                <span className="font-heading text-xs font-bold tracking-[0.06em] text-gold">{n}</span>
+                <p className="mt-2 font-heading text-[17px] font-bold tracking-[-0.01em] text-ink">{t}</p>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{d}</p>
               </div>
             ))}
           </div>

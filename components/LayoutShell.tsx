@@ -44,10 +44,16 @@ export function LayoutShell({ children }: { children: ReactNode }) {
   const ctaHeight = useTransform(smoothY, [0, 440], [42, 38]);
   const ctaPx = useTransform(smoothY, [0, 440], [18, 15]);
 
-  const bgAlpha = useTransform(smoothY, [180, 520], [0, 0.94]);
-  const borderAlpha = useTransform(smoothY, [180, 520], [0, 0.14]);
-  const shadowAlpha = useTransform(smoothY, [220, 520], [0, 0.82]);
-  const blurPx = useTransform(smoothY, [180, 520], [0, 18]);
+  const bgAlpha = useTransform(smoothY, [180, 480], [0, 0.94]);
+  const borderAlpha = useTransform(smoothY, [180, 480], [0, 0.14]);
+  const shadowAlpha = useTransform(smoothY, [220, 480], [0, 0.82]);
+  const blurPx = useTransform(smoothY, [180, 480], [0, 20]);
+
+  // Círculo do botão de menu: só existe quando está sozinho (topo sem a barra completa); dissolve suavemente quando a barra completa aparece
+  const menuCircleBgAlpha = useTransform(smoothY, [120, 290], [0.88, 0]);
+  const menuCircleBorderAlpha = useTransform(smoothY, [120, 290], [0.18, 0]);
+  const menuCircleBg = useTransform(menuCircleBgAlpha, (a) => `rgba(17, 24, 39, ${a.toFixed(3)})`);
+  const menuCircleBorder = useTransform(menuCircleBorderAlpha, (a) => `rgba(255, 255, 255, ${a.toFixed(3)})`);
 
   const barBg = useTransform(bgAlpha, (a) => `rgba(17, 24, 39, ${a.toFixed(3)})`);
   const barBorder = useTransform(borderAlpha, (a) => `rgba(255, 255, 255, ${a.toFixed(3)})`);
@@ -94,19 +100,24 @@ export function LayoutShell({ children }: { children: ReactNode }) {
       >
         <motion.div
           style={
-            reduce
-              ? undefined
-              : {
-                  maxWidth: barMaxWidth,
-                  height: barHeight,
-                  paddingLeft: barPx,
-                  paddingRight: barPx,
-                  backgroundColor: barBg,
-                  borderColor: barBorder,
-                  boxShadow: barShadow,
-                  backdropFilter: barBackdrop,
-                  WebkitBackdropFilter: barBackdrop
+            open
+              ? {
+                  maxWidth: 1340,
+                  height: 56
                 }
+              : reduce
+                ? undefined
+                : {
+                    maxWidth: barMaxWidth,
+                    height: barHeight,
+                    paddingLeft: barPx,
+                    paddingRight: barPx,
+                    backgroundColor: barBg,
+                    borderColor: barBorder,
+                    boxShadow: barShadow,
+                    backdropFilter: barBackdrop,
+                    WebkitBackdropFilter: barBackdrop
+                  }
           }
           className="mx-auto flex items-center justify-between gap-3 rounded-full border border-transparent"
         >
@@ -225,28 +236,41 @@ export function LayoutShell({ children }: { children: ReactNode }) {
               </Link>
             </motion.div>
 
-            <button
+            <motion.button
               ref={btn}
               type="button"
               onClick={() => setOpen(!open)}
               aria-expanded={open}
               aria-controls="menu-mobile"
               aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-              className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-white/18 bg-surface/90 backdrop-blur min-[1160px]:hidden"
+              style={
+                open
+                  ? {
+                      backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                      borderColor: 'rgba(255, 255, 255, 0.18)'
+                    }
+                  : reduce
+                    ? undefined
+                    : {
+                        backgroundColor: menuCircleBg,
+                        borderColor: menuCircleBorder
+                      }
+              }
+              className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-white/18 bg-surface/90 transition-transform duration-100 ease-out active:scale-95 min-[1160px]:hidden"
             >
               <span className="relative block h-3.5 w-5">
                 <span
-                  className={`absolute left-0 top-0 h-[1.8px] w-full bg-ink transition-transform duration-500 ${
+                  className={`absolute left-0 top-0 h-[1.8px] w-full bg-ink transition-transform duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] ${
                     open ? 'translate-y-[6px] rotate-45' : ''
                   }`}
                 />
                 <span
-                  className={`absolute bottom-0 left-0 h-[1.8px] w-full bg-ink transition-transform duration-500 ${
+                  className={`absolute bottom-0 left-0 h-[1.8px] w-full bg-ink transition-transform duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] ${
                     open ? '-translate-y-[6px] -rotate-45' : ''
                   }`}
                 />
               </span>
-            </button>
+            </motion.button>
           </div>
         </motion.div>
       </motion.header>
