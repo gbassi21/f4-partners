@@ -36,18 +36,26 @@ export async function generateMetadata({
   const { pagina } = await params;
 
   if (pagina === 'agendar') {
+    const title = 'Agendar Conversa Inicial (20 min) | F4 Partners';
+    const description =
+      'Agende uma conversa inicial de 20 minutos, sem custo e sem compromisso, para apresentar suas dúvidas e conhecer a abordagem da F4 Partners.';
     return {
-      title: 'Agendar Conversa Gratuita (20 min) | F4 Partners',
-      description:
-        'Converse no WhatsApp ou escolha o melhor horário para uma conversa educativa de 20 minutos, sem custo, com a F4 Partners.'
+      title,
+      description,
+      alternates: { canonical: '/agendar/' },
+      openGraph: { title, description }
     };
   }
 
   if (pagina === 'privacidade') {
+    const title = 'Política de Privacidade (LGPD), Termos e Riscos | F4 Partners';
+    const description =
+      'Consulte a Política de Privacidade (LGPD), os Termos de Uso, os limites de escopo e os avisos de risco da F4 Partners.';
     return {
-      title: 'Política de Privacidade (LGPD), Termos e Riscos | F4 Partners',
-      description:
-        'Consulte a Política de Privacidade (LGPD), os Termos de Uso e o Aviso Importante de Riscos da F4 Partners.'
+      title,
+      description,
+      alternates: { canonical: '/privacidade/' },
+      openGraph: { title, description }
     };
   }
 
@@ -63,6 +71,8 @@ export async function generateMetadata({
     return {
       title: pg.seoTitulo,
       description: pg.seoDescricao,
+      alternates: { canonical: `/${pagina}/` },
+      openGraph: { title: pg.seoTitulo, description: pg.seoDescricao },
       robots: pg.foraDoMenu ? { index: false, follow: false } : undefined
     };
   }
@@ -91,5 +101,29 @@ export default async function PaginaDinamica({
     return <EditarPainelView />;
   }
 
-  return <ContentPageView slug={pagina} />;
+  const pg = DEFAULT_SITE_DATA.paginas[pagina];
+  const faqSchema =
+    pg && pg.perguntas.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: pg.perguntas.map(([q, a]) => ({
+            '@type': 'Question',
+            name: q,
+            acceptedAnswer: { '@type': 'Answer', text: a }
+          }))
+        }
+      : null;
+
+  return (
+    <>
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
+      <ContentPageView slug={pagina} />
+    </>
+  );
 }

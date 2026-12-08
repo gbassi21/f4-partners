@@ -2,8 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DEFAULT_SITE_DATA, type SiteData } from '@/lib/defaultData';
 
-const STORAGE_KEY = 'f4_site_data_v2';
-const BACKUP_HISTORY_KEY = 'f4_site_backups_v2';
+const STORAGE_KEY = 'f4_site_data_v3';
+const BACKUP_HISTORY_KEY = 'f4_site_backups_v3';
 const COOKIE_CONSENT_KEY = 'f4_cookie_consent_v2';
 
 type Ctx = {

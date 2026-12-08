@@ -278,14 +278,14 @@ export function IntroCurtain() {
     const minTimer = window.setTimeout(() => {
       minTimeReached = true;
       if (tasksFinished) bump(100);
-    }, 2600);
+    }, 1500);
 
     const safetyTimer = window.setTimeout(() => {
       tasksFinished = true;
       minTimeReached = true;
       bump(100);
       triggerFade();
-    }, 4900);
+    }, 3400);
 
     (async () => {
       if (document.readyState !== 'complete') {
@@ -429,7 +429,7 @@ export function IntroCurtain() {
           transition={{ duration: 0.8, delay: 1.2, ease: EASE }}
           className="font-heading text-[11px] font-semibold uppercase tracking-[0.28em] text-muted"
         >
-          Educação &amp; Diversificação em Dólar
+          Orientação Patrimonial &amp; Visão Internacional
         </motion.span>
 
         <motion.div
@@ -623,28 +623,207 @@ export function Spot({ children, className = '' }: { children: ReactNode; classN
 export function Counter({
   to,
   prefix = '',
-  suffix = '',
-  duration = 1.9
+  suffix = ''
 }: {
   to: number;
   prefix?: string;
   suffix?: string;
   duration?: number;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.15 });
-  const [v, setV] = useState(0);
-  useEffect(() => {
-    if (!inView) return;
-    const c = animate(0, to, { duration, ease: EASE, onUpdate: (l) => setV(Math.round(l)) });
-    return () => c.stop();
-  }, [inView, to, duration]);
+  // Exibe sempre o valor real desde a renderização estática (evita exibir "0" em mobile, SSR ou conexões rápidas)
   return (
-    <span ref={ref}>
+    <span>
       {prefix}
-      {v}
+      {to}
       {suffix}
     </span>
+  );
+}
+
+export function ServiceDiagram({
+  type,
+  className = ''
+}: {
+  type: 'internacional' | 'patrimonio' | 'consorcio' | 'seguros' | 'educacao' | 'sobre' | 'institucional';
+  className?: string;
+}) {
+  return (
+    <div
+      className={`relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-[#0B1222] via-[#090F1D] to-[#060A13] p-6 sm:p-8 ${className}`}
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-40"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 80% 20%, rgba(201,168,106,0.18), transparent 55%), radial-gradient(circle at 15% 85%, rgba(16,185,129,0.12), transparent 50%)'
+        }}
+      />
+
+      {type === 'internacional' && (
+        <div className="relative space-y-5">
+          <div className="flex items-center justify-between">
+            <span className="eyebrow">Arquitetura da Diversificação</span>
+            <span className="rounded-full border border-gold/35 bg-gold/10 px-3 py-1 text-xs font-semibold text-gold">
+              Visão Multimoeda
+            </span>
+          </div>
+          <svg viewBox="0 0 420 210" className="w-full" fill="none" aria-hidden="true">
+            <rect x="14" y="55" width="122" height="100" rx="16" fill="#0F172A" stroke="rgba(255,255,255,0.14)" />
+            <text x="75" y="92" textAnchor="middle" fill="#CBD5E1" fontSize="12" fontWeight="600">
+              Patrimônio Local
+            </text>
+            <text x="75" y="116" textAnchor="middle" fill="#F8FAFC" fontSize="18" fontWeight="700">
+              BRL · Brasil
+            </text>
+            <text x="75" y="137" textAnchor="middle" fill="#10B981" fontSize="11">
+              Liquidez e cotidiano
+            </text>
+
+            <path d="M142 105 H268" stroke="#C9A86A" strokeWidth="1.8" strokeDasharray="5 5" />
+            <circle cx="205" cy="105" r="22" fill="#0B1221" stroke="#C9A86A" strokeWidth="1.5" />
+            <text x="205" y="109" textAnchor="middle" fill="#C9A86A" fontSize="11" fontWeight="700">
+              Câmbio
+            </text>
+
+            <rect x="274" y="30" width="132" height="66" rx="14" fill="#0F172A" stroke="rgba(201,168,106,0.45)" />
+            <text x="340" y="58" textAnchor="middle" fill="#C9A86A" fontSize="15" fontWeight="700">
+              USD · Moeda Forte
+            </text>
+            <text x="340" y="78" textAnchor="middle" fill="#CBD5E1" fontSize="11">
+              Titularidade própria
+            </text>
+
+            <rect x="274" y="114" width="132" height="66" rx="14" fill="#0F172A" stroke="rgba(255,255,255,0.14)" />
+            <text x="340" y="142" textAnchor="middle" fill="#F8FAFC" fontSize="13" fontWeight="600">
+              Custos &amp; Riscos
+            </text>
+            <text x="340" y="162" textAnchor="middle" fill="#CBD5E1" fontSize="11">
+              Spread · IOF · Oscilação
+            </text>
+          </svg>
+          <div className="grid grid-cols-3 gap-2.5 text-center text-xs text-muted">
+            <div className="rounded-xl border border-line bg-obsidian/65 px-2.5 py-2">Compreensão prévia</div>
+            <div className="rounded-xl border border-line bg-obsidian/65 px-2.5 py-2">Canais regulados</div>
+            <div className="rounded-xl border border-line bg-obsidian/65 px-2.5 py-2">Autonomia total</div>
+          </div>
+        </div>
+      )}
+
+      {type === 'patrimonio' && (
+        <div className="relative space-y-4">
+          <span className="eyebrow">Mapa Patrimonial Consolidado</span>
+          <svg viewBox="0 0 420 190" className="w-full" fill="none" aria-hidden="true">
+            <circle cx="210" cy="95" r="38" fill="#0F172A" stroke="#C9A86A" strokeWidth="1.8" />
+            <text x="210" y="92" textAnchor="middle" fill="#C9A86A" fontSize="12" fontWeight="700">
+              Família &amp;
+            </text>
+            <text x="210" y="108" textAnchor="middle" fill="#F8FAFC" fontSize="12" fontWeight="700">
+              Objetivos
+            </text>
+            {[
+              [66, 42, 'Imóveis & Bens'],
+              [354, 42, 'Reservas & Liquidez'],
+              [66, 150, 'Compromissos'],
+              [354, 150, 'Diálogo Jurídico/Contábil']
+            ].map(([x, y, label], idx) => (
+              <g key={idx}>
+                <line
+                  x1={210 + (Number(x) < 210 ? -34 : 34)}
+                  y1={95 + (Number(y) < 95 ? -20 : 20)}
+                  x2={Number(x) + (Number(x) < 210 ? 52 : -52)}
+                  y2={Number(y)}
+                  stroke="rgba(201,168,106,0.4)"
+                  strokeDasharray="4 4"
+                />
+                <rect
+                  x={Number(x) - 58}
+                  y={Number(y) - 22}
+                  width="116"
+                  height="44"
+                  rx="11"
+                  fill="#0F172A"
+                  stroke="rgba(255,255,255,0.14)"
+                />
+                <text x={Number(x)} y={Number(y) + 4} textAnchor="middle" fill="#E2E8F0" fontSize="10.5" fontWeight="600">
+                  {label}
+                </text>
+              </g>
+            ))}
+          </svg>
+        </div>
+      )}
+
+      {type === 'consorcio' && (
+        <div className="relative space-y-4">
+          <span className="eyebrow">Leitura de Regras e Custos</span>
+          <div className="space-y-3 pt-2">
+            {[
+              ['Taxa de administração diluída', 'Avaliada no custo total', '72%'],
+              ['Índice de reajuste anual (INCC/IPCA)', 'Simulado no orçamento', '54%'],
+              ['Assembleias: sorteio ou lance', 'Sem promessa de data fixa', '88%']
+            ].map(([t, s, w]) => (
+              <div key={t} className="rounded-2xl border border-line bg-obsidian/75 p-3.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-ink">{t}</span>
+                  <span className="text-gold">{s}</span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full bg-gradient-to-r from-gold-dark to-gold-light" style={{ width: w }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {type === 'seguros' && (
+        <div className="relative space-y-4">
+          <span className="eyebrow">Camadas de Proteção Familiar</span>
+          <svg viewBox="0 0 420 185" className="w-full" fill="none" aria-hidden="true">
+            <path
+              d="M210 18 L286 48 V102 C286 138 253 163 210 176 C167 163 134 138 134 102 V48 L210 18 Z"
+              fill="rgba(201,168,106,0.09)"
+              stroke="#C9A86A"
+              strokeWidth="1.8"
+            />
+            <path
+              d="M210 42 L262 63 V100 C262 125 239 143 210 153 C181 143 158 125 158 100 V63 L210 42 Z"
+              fill="rgba(16,185,129,0.08)"
+              stroke="#10B981"
+              strokeWidth="1.4"
+            />
+            <text x="210" y="96" textAnchor="middle" fill="#F8FAFC" fontSize="13" fontWeight="700">
+              Coberturas
+            </text>
+            <text x="210" y="114" textAnchor="middle" fill="#CBD5E1" fontSize="10.5">
+              Carências &amp; Exclusões
+            </text>
+          </svg>
+        </div>
+      )}
+
+      {(type === 'educacao' || type === 'sobre' || type === 'institucional') && (
+        <div className="relative space-y-4">
+          <span className="eyebrow">
+            {type === 'sobre' ? 'Princípios de Atuação F4' : 'Método de Decisão Consciente'}
+          </span>
+          <div className="grid gap-3 sm:grid-cols-3 pt-2">
+            {[
+              ['01', 'Compreender', 'Conceitos, mecanismos e alternativas sem jargões.'],
+              ['02', 'Avaliar', 'Custos totais, liquidez, obrigações e riscos reais.'],
+              ['03', 'Decidir', 'Escolha autônoma e consciente no ritmo da família.']
+            ].map(([n, t, d]) => (
+              <div key={n} className="rounded-2xl border border-line bg-obsidian/75 p-4">
+                <span className="font-heading text-xs font-bold text-gold">{n}</span>
+                <p className="mt-1.5 font-heading text-base font-bold text-ink">{t}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

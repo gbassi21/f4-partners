@@ -3,6 +3,7 @@ export type SocioItem = {
   cargo: string;
   fotoUrl: string;
   resumo: string;
+  formacaoOuRegistro?: string;
 };
 
 export type DepoimentoItem = {
@@ -15,6 +16,7 @@ export type DepoimentoItem = {
 export type PaginaConteudo = {
   slug: string;
   num: string;
+  diagramType: 'internacional' | 'patrimonio' | 'consorcio' | 'seguros' | 'educacao' | 'sobre' | 'institucional';
   imagemId: string;
   tituloMenu: string;
   seoTitulo: string;
@@ -23,8 +25,13 @@ export type PaginaConteudo = {
   titulo: string;
   palavraDourada?: string;
   subtitulo: string;
+  aberturaParagrafos: string[];
+  secaoPontosChapeu?: string;
+  secaoPontosTitulo?: string;
   pontosPrincipais: [string, string][];
+  secaoProcessoTitulo?: string;
   comoAjudamos: [string, string][];
+  oQueNaoFazemos?: string[];
   riscosECuidados: string[];
   perguntas: [string, string][];
   foraDoMenu?: boolean;
@@ -33,8 +40,11 @@ export type PaginaConteudo = {
 export type SiteData = {
   config: {
     nomeEmpresa: string;
+    razaoSocialOuIdentificacao: string;
+    canalPrivacidadeEmail: string;
     whatsappNumero: string;
     whatsappMensagem: string;
+    textoBotaoPrincipal: string;
     textoBotaoWhatsapp: string;
     linkAgendaExterna: string;
     linkAreaCliente: string;
@@ -43,25 +53,45 @@ export type SiteData = {
     avisoRiscosFixo: string;
   };
   home: {
-    bloco1ProblemaTitulo: string;
-    bloco1ProblemaTexto: string;
     heroChapeu: string;
     heroTitulo: string;
     heroSubtitulo: string;
-    teseFrase: string;
+    heroApoio: string;
+    heroCtaPrincipal: string;
+    heroCtaSecundario: string;
+    heroMicrocopy: string;
+    ideiaCentralMarca: string;
+    contextoChapeu: string;
+    contextoTitulo: string;
+    contextoParagrafos: string[];
+    contextoCta: string;
+    oQueFazChapeu: string;
+    oQueFazTitulo: string;
+    oQueFazTexto: string;
+    beneficios: [string, string][];
+    naPraticaItens: [string, string][];
+    comoFuncionaChapeu: string;
+    comoFuncionaTitulo: string;
     passo1Titulo: string;
     passo1Texto: string;
     passo2Titulo: string;
     passo2Texto: string;
     passo3Titulo: string;
     passo3Texto: string;
-    fraseApoioPassos: string;
+    comoFuncionaCta: string;
+    diferenciaisChapeu: string;
+    diferenciaisTitulo: string;
+    diferenciais: [string, string][];
+    perfilChapeu: string;
+    perfilSecaoTitulo: string;
     paraQuemETitulo: string;
     paraQuemEItens: string[];
     paraQuemNaoETitulo: string;
     paraQuemNaoEItens: string[];
-    provaTitulo: string;
-    provaSubtitulo: string;
+    sobreChapeu: string;
+    sobreTitulo: string;
+    sobreParagrafos: string[];
+    sobreCta: string;
     videoTitulo: string;
     videoEmbedUrl: string;
     socios: SocioItem[];
@@ -70,17 +100,21 @@ export type SiteData = {
     premioExnessTexto: string;
     premioExnessComprovanteUrl: string;
     depoimentos: DepoimentoItem[];
-    chamadaFinalTitulo: string;
-    chamadaFinalTexto: string;
+    faixaServicosChapeu: string;
     faixaServicosTitulo: string;
     faixaServicosSubtitulo: string;
     faixaServicos: {
       slug: string;
       num: string;
-      imagemId: string;
+      diagramType: 'patrimonio' | 'consorcio' | 'seguros' | 'educacao';
       titulo: string;
       descricao: string;
+      cta: string;
     }[];
+    perguntasHome: [string, string][];
+    chamadaFinalTitulo: string;
+    chamadaFinalTexto: string;
+    chamadaFinalMicrocopy: string;
   };
   paginas: Record<string, PaginaConteudo>;
 };
@@ -91,461 +125,720 @@ export const unsplashImg = (id: string) =>
 export const DEFAULT_SITE_DATA: SiteData = {
   config: {
     nomeEmpresa: 'F4 Partners',
+    razaoSocialOuIdentificacao: 'F4 Partners Consultoria e Educação Patrimonial (dados societários completos sujeitos à validação contratual)',
+    canalPrivacidadeEmail: 'contato@f4partners.com.br',
     whatsappNumero: '5511999999999',
     whatsappMensagem:
-      'Olá! Vim pelo site da F4 Partners e gostaria de agendar a conversa gratuita de 20 minutos.',
-    textoBotaoWhatsapp: 'Conversar no WhatsApp (20 min, sem custo)',
+      'Olá! Vim pelo site da F4 Partners e gostaria de agendar uma conversa inicial de 20 minutos.',
+    textoBotaoPrincipal: 'Agendar conversa inicial',
+    textoBotaoWhatsapp: 'Falar pelo WhatsApp',
     linkAgendaExterna: '',
     linkAreaCliente: 'https://globallinkcapital.com.br',
     emailRecebimentoWeb3Forms: '',
     googleAnalyticsId: '',
     avisoRiscosFixo:
-      'A F4 tem caráter educacional e não garante resultados. Ativos digitais e produtos de investimento envolvem riscos, incluindo perda parcial ou total do valor investido. A decisão é sempre do cliente.'
+      'As informações deste site têm caráter informativo e educacional, não constituindo oferta, promessa de rentabilidade nem recomendação individualizada de valores mobiliários, câmbio, seguros ou consórcios. Alternativas financeiras envolvem riscos, inclusive de perda parcial ou total do capital.'
   },
   home: {
-    bloco1ProblemaTitulo: 'Seu patrimônio está todo em real?',
-    bloco1ProblemaTexto:
-      'Muita gente que construiu um patrimônio ao longo de décadas se preocupa com a desvalorização da nossa moeda e com a instabilidade do Brasil, mas não sabe por onde começar com clareza, calma e segurança operacional.',
-    heroChapeu: 'ORIENTAÇÃO EDUCACIONAL · 20 ANOS DE MERCADO FINANCEIRO',
-    heroTitulo: 'Seu patrimônio não precisa depender só do real.',
+    heroChapeu: 'ORIENTAÇÃO PATRIMONIAL E EDUCAÇÃO FINANCEIRA',
+    heroTitulo: 'Seu patrimônio merece uma visão além das fronteiras.',
     heroSubtitulo:
-      'Orientação educacional, com 20 anos de mercado financeiro, para diversificar em dólar com clareza sobre os riscos. Explicação passo a passo, em português claro — a decisão é sempre sua.',
-    teseFrase:
-      'Construir levou uma vida inteira. Entender como diversificar em outra moeda deve ser simples, transparente e sempre sob o controle do seu próprio CPF.',
-    passo1Titulo: 'Conversa e educação',
+      'Entenda como diversificar parte do seu patrimônio internacionalmente, com orientação clara, compreensão dos riscos e acompanhamento em cada etapa.',
+    heroApoio:
+      'A F4 Partners transforma assuntos financeiros complexos em decisões mais compreensíveis. Você aprende, avalia as possibilidades e mantém o controle das suas escolhas.',
+    heroCtaPrincipal: 'Agendar uma conversa inicial',
+    heroCtaSecundario: 'Entender como funciona',
+    heroMicrocopy: 'Conversa inicial de 20 minutos, sem custo e sem compromisso.',
+    ideiaCentralMarca:
+      'Patrimônio se constrói com tempo. Decisões patrimoniais merecem clareza, visão de longo prazo e autonomia.',
+
+    contextoChapeu: 'O contexto patrimonial',
+    contextoTitulo: 'Uma vida inteira construindo patrimônio merece decisões bem compreendidas.',
+    contextoParagrafos: [
+      'Ao longo dos anos, você construiu reservas, conquistou bens e organizou planos para a família.',
+      'Em algum momento, pode surgir uma pergunta importante: faz sentido manter todo o patrimônio concentrado em uma única moeda e em um único ambiente econômico?',
+      'A resposta não é igual para todos.',
+      'O primeiro passo é compreender as alternativas, os custos, os riscos e o papel que cada decisão pode ter no seu planejamento.'
+    ],
+    contextoCta: 'Conheça nossa abordagem',
+
+    oQueFazChapeu: 'O que a F4 faz',
+    oQueFazTitulo: 'Orientação para entender. Acompanhamento para avançar.',
+    oQueFazTexto:
+      'A F4 Partners ajuda pessoas e famílias a compreender alternativas de diversificação internacional e organização patrimonial. Nosso trabalho é explicar o funcionamento das opções, os custos envolvidos e os riscos que precisam ser considerados, sempre em linguagem acessível. Você participa de cada etapa e toma suas decisões com autonomia.',
+    beneficios: [
+      [
+        'Clareza antes de decidir',
+        'Entenda como cada alternativa funciona, quais custos existem e quais riscos precisam ser considerados.'
+      ],
+      [
+        'Acompanhamento próximo',
+        'Tenha apoio para compreender etapas operacionais e esclarecer dúvidas ao longo do processo.'
+      ],
+      [
+        'Autonomia sobre suas escolhas',
+        'As decisões são suas. O papel da F4 é ajudar você a compreender melhor as possibilidades.'
+      ]
+    ],
+    naPraticaItens: [
+      [
+        'O que acontece na 1ª conversa',
+        'Em 20 minutos, ouvimos suas dúvidas, apresentamos nossa abordagem e alinhamos se o escopo da F4 faz sentido para o seu momento — sem solicitar valores patrimoniais sensíveis.'
+      ],
+      [
+        'O que está incluído',
+        'Sessões didáticas sobre diversificação cambial, leitura de custos operacionais e spreads, compreensão de riscos e apoio educativo nas etapas práticas.'
+      ],
+      [
+        'O que não está incluído',
+        'A F4 não recebe recursos de clientes, não solicita senhas, não executa ordens em seu nome e não substitui pareceres jurídicos, contábeis ou tributários.'
+      ],
+      [
+        'Escopo e remuneração',
+        'Antes de qualquer contratação, apresentamos formalmente o escopo do atendimento, as condições comerciais aplicáveis e eventuais vínculos institucionais.'
+      ]
+    ],
+
+    comoFuncionaChapeu: 'Como funciona',
+    comoFuncionaTitulo: 'Um processo claro, do primeiro entendimento ao uso prático.',
+    passo1Titulo: 'Conversa inicial',
     passo1Texto:
-      'Ouvimos o seu momento em uma conversa tranquila e explicamos, sem palavras complicadas, como funciona ter uma parte do patrimônio em dólar, quais são os custos e quais são os riscos reais.',
-    passo2Titulo: 'Você abre suas contas, com nossa orientação em cada etapa',
+      'Entendemos suas dúvidas, seu momento e o que você deseja compreender. A conversa é objetiva, sem pressão e sem necessidade de compartilhar informações patrimoniais sensíveis.',
+    passo2Titulo: 'Educação e orientação',
     passo2Texto:
-      'Mostramos o passo a passo na tela para que você mesmo abra suas contas, sempre exclusivamente no seu nome, com suas próprias senhas e sob o seu total controle.',
-    passo3Titulo: 'Envio do dinheiro e uso do cartão, com nosso acompanhamento',
+      'Explicamos conceitos, alternativas, custos, riscos e procedimentos relevantes para que você possa avaliar as possibilidades com mais clareza.',
+    passo3Titulo: 'Acompanhamento',
     passo3Texto:
-      'Caminhamos ao seu lado para tirar todas as dúvidas práticas na hora de enviar recursos pelos canais oficiais e utilizar o cartão internacional em compras ou viagens.',
-    fraseApoioPassos: 'A decisão é sempre sua.',
+      'Se você decidir avançar, orientamos a compreensão das etapas operacionais, respeitando os limites do nosso serviço e a sua autonomia.',
+    comoFuncionaCta: 'Quero entender o processo',
+
+    diferenciaisChapeu: 'Por que a F4',
+    diferenciaisTitulo: 'Experiência que explica. Relação que respeita.',
+    diferenciais: [
+      [
+        'Experiência de mercado',
+        'Duas décadas de trajetória no mercado financeiro, com vivência em diferentes ciclos econômicos.'
+      ],
+      [
+        'Linguagem acessível',
+        'Assuntos complexos explicados de forma direta, sem jargões desnecessários.'
+      ],
+      [
+        'Transparência',
+        'Custos, riscos, escopo de atuação e condições de atendimento apresentados antes de qualquer decisão.'
+      ],
+      [
+        'Atendimento humano',
+        'Uma relação próxima, com espaço para perguntas e respeito ao ritmo de cada pessoa.'
+      ],
+      [
+        'Autonomia',
+        'Você compreende o que está fazendo e mantém a responsabilidade pelas próprias decisões.'
+      ]
+    ],
+
+    perfilChapeu: 'Alinhamento de expectativas',
+    perfilSecaoTitulo: 'Uma orientação para quem valoriza patrimônio, clareza e visão de longo prazo.',
     paraQuemETitulo: 'Para quem é',
     paraQuemEItens: [
-      'Tem patrimônio concentrado em real e quer entender, com calma e passo a passo, como diversificar uma parte em dólar.',
-      'Valoriza atendimento humano, letras claras e explicação direta, com quem soma 20 anos de vivência no mercado financeiro.',
-      'Faz questão de manter a titularidade das próprias contas, compreender os riscos e participar de cada decisão.'
+      'Pessoas e famílias que construíram patrimônio e desejam compreender alternativas de diversificação.',
+      'Quem valoriza explicações claras e atendimento próximo.',
+      'Quem prefere tomar decisões com informação, prudência e autonomia.',
+      'Quem deseja conhecer os custos e riscos antes de avançar.'
     ],
     paraQuemNaoETitulo: 'Para quem não é',
     paraQuemNaoEItens: [
-      'Busca ganho rápido, atalhos ou promessas de lucro fácil.',
-      'Não aceita oscilações naturais de câmbio e de mercado ao longo do tempo.',
-      'Não quer participar das decisões nem compreender onde está colocando o próprio dinheiro.'
+      'Quem procura retorno garantido.',
+      'Quem busca ganhos rápidos ou especulação de curto prazo.',
+      'Quem espera que outra pessoa decida sem compreender o processo.',
+      'Quem não aceita os riscos inerentes às alternativas financeiras.'
     ],
-    provaTitulo: 'Quem caminha ao seu lado em cada etapa',
-    provaSubtitulo:
-      'Duas décadas de trajetória real no mercado financeiro dedicadas a traduzir escolhas patrimoniais importantes para uma linguagem humana, clara e responsável.',
-    videoTitulo: 'Uma palavra direta dos sócios para você',
+
+    sobreChapeu: 'Sobre a F4',
+    sobreTitulo: 'Experiência de mercado com uma forma mais humana de explicar.',
+    sobreParagrafos: [
+      'A F4 Partners nasceu da convicção de que decisões patrimoniais importantes não deveriam depender de explicações confusas ou de pressa comercial.',
+      'Com 20 anos de trajetória no mercado financeiro, nossa atuação combina experiência, educação e acompanhamento próximo.',
+      'Acreditamos que o cliente deve compreender o que está fazendo, conhecer os riscos e ter liberdade para decidir.'
+    ],
+    sobreCta: 'Conheça os sócios e nossa trajetória',
+
+    videoTitulo: 'Apresentação institucional dos sócios',
     videoEmbedUrl: '',
     socios: [
       {
-        nome: 'Leandro — Sócio Diretor',
-        cargo: '20 anos de trajetória no mercado financeiro',
+        nome: 'Leandro',
+        cargo: 'Sócio-Diretor · 20 anos de atuação no mercado financeiro',
         fotoUrl: '',
         resumo:
-          'Duas décadas acompanhando famílias e empresários brasileiros em diferentes ciclos econômicos, com foco em educação patrimonial, serenidade na tomada de decisão e transparência sobre riscos.'
-      },
-      {
-        nome: 'Diretoria e Sócios — F4 Partners',
-        cargo: 'Orientação educacional e acompanhamento próximo',
-        fotoUrl: '',
-        resumo:
-          'Equipe sênior dedicada a explicar cada etapa operacional com paciência, clareza de custos e respeito absoluto ao ritmo e à autonomia de cada cliente.'
+          'Duas décadas acompanhando famílias e empresários em diferentes ciclos econômicos, com foco em educação patrimonial, leitura prudente de riscos e atendimento próximo.',
+        formacaoOuRegistro: 'Trajetória executiva em relacionamento financeiro e educação patrimonial'
       }
     ],
     exibirPremioExness: false,
     premioExnessTitulo: "Reconhecimento Exness Connect '26",
     premioExnessTexto:
-      'Participação e reconhecimento internacional no encontro Exness Connect 2026.',
+      'Participação e reconhecimento institucional no encontro internacional Exness Connect 2026.',
     premioExnessComprovanteUrl: '',
-    depoimentos: [
-      {
-        nome: 'Espaço reservado para relato autorizado',
-        cidadeOuPerfil: 'Publicado somente mediante autorização assinada por escrito',
-        texto:
-          'Os depoimentos reais de clientes serão exibidos nesta seção após revisão jurídica e autorização formal por escrito.',
-        autorizadoPorEscrito: false
-      }
-    ],
-    chamadaFinalTitulo: 'Vamos conversar com calma por 20 minutos?',
-    chamadaFinalTexto:
-      'Sem custo, sem compromisso e sem siglas difíceis. Você tira suas dúvidas direto com quem tem 20 anos de mercado e decide no seu tempo.',
-    faixaServicosTitulo: 'A F4 também ajuda com',
+    depoimentos: [],
+
+    faixaServicosChapeu: 'Outras soluções',
+    faixaServicosTitulo: 'O patrimônio envolve mais do que investimentos.',
     faixaServicosSubtitulo:
-      'Além da diversificação em dólar, apoiamos a organização completa da sua família em frentes complementares:',
+      'Além da orientação sobre diversificação internacional, a F4 pode apoiar você em outras dimensões da organização patrimonial, conforme o escopo de cada serviço.',
     faixaServicos: [
       {
         slug: 'planejamento-patrimonial',
         num: '01',
-        imagemId: 'photo-1486406146926-c627a92ad1ab',
+        diagramType: 'patrimonio',
         titulo: 'Planejamento patrimonial',
-        descricao: 'Organizar o que você tem e pensar no que deixar para a família.'
+        descricao: 'Organize uma visão mais clara dos bens, objetivos, compromissos e planos familiares.',
+        cta: 'Conhecer planejamento patrimonial'
       },
       {
         slug: 'consorcio',
         num: '02',
-        imagemId: 'photo-1477959858617-67f85cf4f1df',
+        diagramType: 'consorcio',
         titulo: 'Consórcio',
-        descricao: 'Uma forma planejada de conquistar um bem, com as regras explicadas.'
+        descricao: 'Compreenda regras, custos, reajustes e condições de contemplação antes de aderir.',
+        cta: 'Entender consórcio'
       },
       {
         slug: 'seguros',
         num: '03',
-        imagemId: 'photo-1480714378408-67cf0d13bc1b',
+        diagramType: 'seguros',
         titulo: 'Seguros',
-        descricao: 'Proteção para você e para quem depende de você.'
+        descricao: 'Avalie necessidades de proteção e conheça coberturas, condições e exclusões.',
+        cta: 'Conhecer soluções de proteção'
       },
       {
         slug: 'educacao-financeira',
         num: '04',
-        imagemId: 'photo-1497366216548-37526070297c',
+        diagramType: 'educacao',
         titulo: 'Educação financeira',
-        descricao: 'Aprender com calma, no seu ritmo, a tomar decisões melhores.'
+        descricao: 'Aprenda conceitos financeiros e desenvolva mais segurança para avaliar decisões.',
+        cta: 'Conhecer educação financeira'
       }
-    ]
+    ],
+
+    perguntasHome: [
+      [
+        'O que acontece na conversa inicial de 20 minutos?',
+        'Você apresenta suas principais dúvidas, conhece como funciona a abordagem educativa da F4 e avalia se existe aderência ao seu momento. Não há custo, não há obrigação de contratação e não solicitamos dados patrimoniais sensíveis.'
+      ],
+      [
+        'A F4 recebe valores ou movimenta contas em meu nome?',
+        'Não. A F4 não custodia recursos, não recebe transferências para investimento e não solicita senhas de acesso. Quaisquer operações que você decida realizar ocorrem sob sua titularidade e responsabilidade.'
+      ],
+      [
+        'Como funciona a remuneração e o escopo da F4?',
+        'O escopo exato de cada frente — orientação educacional, organização patrimonial ou encaminhamento a parceiros devidamente habilitados —, bem como a estrutura de remuneração e eventuais vínculos comerciais, são informados de forma transparente antes de qualquer contratação.'
+      ],
+      [
+        'A F4 promete rentabilidade ou proteção cambial absoluta?',
+        'Não. Moedas estrangeiras e alternativas financeiras estão sujeitas a oscilações e riscos de perda. Nosso papel é ajudar você a compreender cenários, custos e riscos antes de decidir.'
+      ]
+    ],
+
+    chamadaFinalTitulo: 'Uma boa decisão começa com uma boa conversa.',
+    chamadaFinalTexto:
+      'Se você deseja compreender melhor suas possibilidades patrimoniais, converse com a F4. Em 20 minutos, você pode apresentar suas dúvidas, conhecer nossa abordagem e avaliar se faz sentido continuar.',
+    chamadaFinalMicrocopy: 'Sem custo. Sem compromisso. Sem pressão para contratar.'
   },
   paginas: {
     dolarizacao: {
       slug: 'dolarizacao',
       num: '00',
+      diagramType: 'internacional',
       imagemId: 'photo-1449824913935-59a10b8d2000',
-      tituloMenu: 'Dolarização',
-      seoTitulo: 'Dolarização Patrimonial: Como Funciona e Riscos | F4 Partners',
+      tituloMenu: 'Diversificação internacional',
+      seoTitulo: 'Diversificação em Dólar: Como Funciona e Quais os Riscos | F4',
       seoDescricao:
-        'Entenda em linguagem simples o que significa diversificar parte do patrimônio em dólar, como funciona o passo a passo e quais são os riscos.',
-      chapeu: 'ORIENTAÇÃO EDUCACIONAL EM MOEDA FORTE',
-      titulo: 'Como funciona a diversificação em dólar — com clareza sobre os riscos',
-      palavraDourada: 'dólar',
+        'Entenda custos, riscos cambiais, etapas e aspectos importantes da diversificação internacional com orientação clara da F4 Partners.',
+      chapeu: 'DIVERSIFICAÇÃO INTERNACIONAL',
+      titulo: 'Diversificação internacional: entenda como funciona e quais riscos considerar.',
+      palavraDourada: 'internacional:',
       subtitulo:
-        'Ter uma parte do patrimônio ligada ao dólar ajuda a não depender apenas da economia brasileira, mas exige compreensão clara sobre oscilações cambiais, regras fiscais e custos.',
+        'Conheça as possibilidades de manter parte do patrimônio em moeda estrangeira, compreendendo custos, oscilações, obrigações e etapas operacionais.',
+      aberturaParagrafos: [
+        'Diversificar internacionalmente é uma decisão que exige compreensão.',
+        'A exposição a outras moedas pode fazer parte de uma estratégia patrimonial, mas não elimina riscos nem garante resultados.',
+        'Antes de avançar, é importante entender como funcionam a conversão cambial, as tarifas, os impostos aplicáveis, a liquidez e as regras relacionadas aos ativos mantidos no exterior.',
+        'A F4 Partners ajuda você a compreender esses aspectos com clareza, para que possa avaliar as alternativas com autonomia.'
+      ],
+      secaoPontosChapeu: 'Conceito e avaliação',
+      secaoPontosTitulo: 'O que compreender antes de expor parte do patrimônio a outra moeda',
       pontosPrincipais: [
         [
-          'Por que olhar além do real',
-          'Medicamentos, tecnologia, viagens e grande parte dos bens que consumimos acompanham o dólar. Conhecer alternativas em moeda estrangeira permite equilibrar o patrimônio construído ao longo da vida.'
+          'O que significa diversificar internacionalmente',
+          'Consiste em alocar uma parcela planejada do patrimônio em moeda estrangeira ou em jurisdições fora do país de origem, reduzindo a concentração exclusiva em uma única economia.'
         ],
         [
-          'Contas sempre no seu próprio CPF',
-          'A F4 jamais recebe nem movimenta valores da sua conta. Você aprende a abrir e operar contas diretamente em seu nome, mantendo 100% do controle e das senhas.'
+          'Por que algumas famílias avaliam essa alternativa',
+          'Viagens, planos familiares de longo prazo, consumo indexado ao câmbio e busca por equilíbrio entre diferentes ambientes econômicos levam famílias a estudar essa possibilidade com prudência.'
         ],
         [
-          'Acompanhamento humano em cada etapa',
-          'Explicamos tudo sem pressa: documentação, envio por câmbio oficial autorizado pelo Banco Central, uso prático do cartão e organização dos comprovantes para o Imposto de Renda.'
+          'Custos e conversão cambial',
+          'Toda operação internacional pode envolver spread cambial, tarifas operacionais de remessa ou manutenção e tributos específicos (como IOF), que precisam ser calculados previamente.'
         ],
         [
-          'Clareza de custos antes de começar',
-          'Mostramos antecipadamente como funcionam spreads cambiais, tarifas operacionais e impostos (como IOF e declaração anual) para que não haja surpresas.'
+          'Liquidez e horizonte de tempo',
+          'A parcela destinada à diversificação internacional deve respeitar a reserva de liquidez em moeda local para despesas correntes e imprevistos no Brasil.'
         ],
         [
-          'Visão de longo prazo e serenidade',
-          'Diversificar em moeda forte não é aposta de curto prazo: é uma decisão estrutural pensada com calma, respeitando sua reserva de liquidez no Brasil.'
+          'Obrigações declaratórias variáveis',
+          'Ativos e contas no exterior estão sujeitos a regras específicas de declaração fiscal e cambial que variam conforme valores, datas-base e perfil tributário do titular.'
         ],
         [
-          'Liberdade total de decisão',
-          'Nosso papel é estritamente educativo. A escolha de abrir conta, definir valores, enviar recursos ou interromper qualquer etapa é sempre sua.'
+          'Titularidade e controle do cliente',
+          'Qualquer conta ou operação que você decida estruturar permanece sob sua titularidade e gestão direta, com plena visibilidade sobre documentos e comprovantes.'
         ]
       ],
+      secaoProcessoTitulo: 'Como a F4 atua nesta jornada',
       comoAjudamos: [
         [
-          'Conversa inicial gratuita (20 min)',
-          'Ouvimos suas dúvidas e entendemos o seu momento, sem pedir dados sensíveis e sem pressão comercial.'
+          'Conversa inicial (20 min, sem custo)',
+          'Compreendemos suas dúvidas iniciais e verificamos o que você deseja avaliar, sem solicitar dados patrimoniais sensíveis.'
         ],
         [
-          'Encontros de educação prática',
-          'Apresentamos os conceitos essenciais, os riscos envolvidos e o funcionamento das plataformas e cartões.'
+          'Educação sobre conceitos, custos e riscos',
+          'Explicamos de maneira estruturada o funcionamento do câmbio, spreads, tarifas, liquidez e fatores de risco.'
         ],
         [
-          'Orientação na abertura das contas',
-          'Acompanhamos você passo a passo enquanto você mesmo realiza o cadastro em seu próprio nome.'
-        ],
-        [
-          'Suporte no envio e uso do cartão',
-          'Esclarecemos dúvidas operacionais na primeira remessa e nas configurações de segurança do cartão.'
+          'Orientação sobre etapas operacionais',
+          'Caso você decida prosseguir, apoiamos o entendimento da documentação, do uso das plataformas escolhidas por você e da organização de comprovantes.'
         ]
       ],
+      oQueNaoFazemos: [
+        'Não recebemos recursos financeiros de clientes nem realizamos intermediação ou custódia de valores.',
+        'Não solicitamos senhas pessoais nem movimentamos contas em nome de terceiros.',
+        'Não realizamos gestão discricionária de carteira nem prometemos rentabilidade ou proteção cambial garantida.',
+        'Não emitimos parecer jurídico ou contábil — questões tributárias individuais devem ser confirmadas com contador ou advogado habilitado.'
+      ],
       riscosECuidados: [
-        'Oscilação cambial: a cotação do dólar varia diariamente para cima e para baixo. Em períodos de valorização do real, o saldo convertido em reais pode apresentar redução.',
-        'Riscos de mercado e de ativos: produtos financeiros e ativos digitais envolvem riscos próprios de oscilação e contraparte, podendo resultar em perda parcial ou total do valor investido.',
-        'Conformidade cambial e tributária: todo envio ao exterior deve ocorrer exclusivamente por instituições autorizadas pelo Banco Central do Brasil e ser devidamente declarado à Receita Federal.',
-        'Caráter estritamente educacional: a F4 Partners não garante resultados e não realiza gestão discricionária dos seus recursos. A decisão final é sempre do cliente.'
+        'Oscilação cambial: taxas de câmbio variam para cima e para baixo. Em cenários de valorização do real frente à moeda estrangeira, o valor equivalente em reais pode diminuir.',
+        'Riscos de mercado e de contraparte: alternativas financeiras e instituições no exterior possuem regras regulatórias próprias e riscos específicos, podendo ocorrer perda parcial ou total do capital.',
+        'Conformidade cambial e fiscal: operações de câmbio devem observar as normas das instituições autorizadas a operar no mercado de câmbio, e o enquadramento fiscal deve ser verificado com profissional contábil habilitado.'
       ],
       perguntas: [
         [
-          'Ter conta e patrimônio em dólar no exterior é permitido por lei?',
-          'Sim, é perfeitamente legal para qualquer cidadão brasileiro, desde que as remessas sejam feitas por canais bancários/cambiais oficiais autorizados pelo Banco Central e declaradas anualmente no Imposto de Renda (e à declaração CBE do Banco Central quando aplicável).'
+          'O que significa diversificar em dólar?',
+          'Significa manter uma parcela do patrimônio referenciada em dólar norte-americano, de modo que suas reservas não fiquem 100% concentradas em uma única moeda. Não se trata de especulação de curto prazo, mas de organização patrimonial consciente dos riscos.'
         ],
         [
-          'A F4 pede minha senha ou movimenta o dinheiro por mim?',
-          'Jamais. Você nunca entrega dinheiro à F4 nem compartilha senhas. Nosso trabalho é ensinar e acompanhar você para que opere com total segurança em seu próprio nome.'
+          'Quais são os principais riscos cambiais?',
+          'A cotação do dólar oscila continuamente conforme fatores econômicos locais e globais. Não há garantia de valorização: se o real se valorizar no período em que você precisar converter recursos de volta, haverá redução do montante em reais.'
         ],
         [
-          'Existe promessa de ganho certo ao colocar parte em dólar?',
-          'Não. Nenhuma moeda ou ativo financeiro oferece retorno certo. O dólar oscila e produtos de investimento possuem riscos — por isso explicamos cada cenário antes de você decidir.'
+          'Quais custos podem existir?',
+          'Podem incidir spread cambial (diferença entre a cotação comercial de referência e a taxa efetiva da operação), IOF conforme a legislação vigente, eventuais tarifas de transferência internacional e custos operacionais das instituições utilizadas.'
         ],
         [
-          'Preciso saber inglês ou ser especialista em tecnologia?',
-          'Não. Nossa orientação foi desenhada justamente para explicar cada tela em português claro, no seu ritmo e com toda a calma necessária.'
+          'Como funcionam as remessas internacionais?',
+          'As remessas devem ser realizadas diretamente pelo titular por meio de instituições financeiras ou corretoras de câmbio devidamente autorizadas a operar câmbio, com registro formal e emissão de comprovantes da operação.'
+        ],
+        [
+          'Quais obrigações fiscais podem ser aplicáveis?',
+          'As obrigações dependem do tipo de ativo, do montante mantido no exterior, da residência fiscal e das regras vigentes na data-base (como a Declaração de Ajuste Anual do IRPF e, quando atingidos os pisos específicos definidos pelo Banco Central, a declaração de Capitais Brasileiros no Exterior — CBE). Recomendamos confirmar seu enquadramento exato com contador ou tributarista habilitado.'
+        ],
+        [
+          'A F4 movimenta meu dinheiro?',
+          'Não. A F4 não recebe depósitos de clientes, não detém procuração para movimentar contas e nunca solicita senhas. Todas as decisões e execuções cabem exclusivamente ao titular.'
+        ],
+        [
+          'A F4 recomenda ativos específicos?',
+          'Nossa frente de educação e orientação foca na compreensão de conceitos, estruturas operacionais, custos e riscos. Atividades regulamentadas de análise ou consultoria individualizada de valores mobiliários seguem estritamente os limites e autorizações previstos pela regulamentação da CVM.'
+        ],
+        [
+          'Como funciona a remuneração da F4?',
+          'As condições comerciais do atendimento educativo, bem como a existência de qualquer vínculo institucional ou remuneração aplicável conforme o serviço contratado, são apresentadas de maneira clara e por escrito antes de qualquer compromisso.'
+        ],
+        [
+          'A primeira conversa tem custo?',
+          'Não. A conversa inicial de 20 minutos é gratuita e sem compromisso, destinada ao esclarecimento de dúvidas gerais e apresentação da nossa forma de trabalho.'
         ]
       ]
     },
     'planejamento-patrimonial': {
       slug: 'planejamento-patrimonial',
       num: '01',
+      diagramType: 'patrimonio',
       imagemId: 'photo-1486406146926-c627a92ad1ab',
       tituloMenu: 'Planejamento patrimonial',
-      seoTitulo: 'Planejamento Patrimonial para a Família | F4 Partners',
+      seoTitulo: 'Planejamento Patrimonial Familiar | F4 Partners',
       seoDescricao:
-        'Organize o que você construiu ao longo da vida e prepare com calma o futuro da sua família.',
-      chapeu: 'ORGANIZAÇÃO E LEGADO FAMILIAR',
-      titulo: 'Organizar o que você tem e pensar no que deixar para a família',
-      palavraDourada: 'família',
+        'Organize informações patrimoniais, objetivos familiares e próximos passos com uma abordagem clara e estruturada.',
+      chapeu: 'PLANEJAMENTO PATRIMONIAL FAMILIAR',
+      titulo: 'Organize seu patrimônio com uma visão mais clara do presente e do futuro.',
+      palavraDourada: 'clara',
       subtitulo:
-        'Uma visão clara e consolidada sobre seus bens, sua reserva de tranquilidade e a preparação para as próximas gerações, em harmonia com seus advogados e contadores.',
+        'Uma abordagem estruturada para reunir informações patrimoniais, compreender objetivos familiares e preparar conversas mais produtivas com seus profissionais de confiança.',
+      aberturaParagrafos: [
+        'Ao longo da vida, o patrimônio se distribui entre imóveis, reservas, investimentos, negócios e compromissos familiares.',
+        'Ter uma visão organizada desses elementos pode ajudar a compreender melhor o cenário atual e preparar decisões futuras.',
+        'A F4 apoia esse processo de organização e educação patrimonial, respeitando o papel dos profissionais jurídicos, contábeis e financeiros habilitados.'
+      ],
+      secaoPontosChapeu: 'Diferenciais da organização',
+      secaoPontosTitulo: 'Cinco frentes para enxergar o patrimônio com clareza',
       pontosPrincipais: [
         [
-          'Retrato organizado do patrimônio',
-          'Ajudamos a reunir em um quadro limpo e compreensível tudo o que a família construiu: imóveis, reservas líquidas, aplicações e compromissos.'
+          'Visão consolidada do patrimônio',
+          'Reunião estruturada das informações sobre bens imóveis, reservas financeiras, participações e obrigações em um panorama compreensível.'
         ],
         [
-          'Liquidez para viver com tranquilidade',
-          'Avaliamos a importância de manter reservas de acesso rápido para saúde, lazer e imprevistos na maturidade.'
+          'Organização de objetivos familiares',
+          'Clareza sobre prioridades de curto, médio e longo prazo para o padrão de vida da família e projetos futuros.'
         ],
         [
-          'Preparação para filhos e netos',
-          'Organizamos os pontos financeiros essenciais sobre sucessão para que você converse de forma objetiva com o advogado e o contador da família.'
+          'Compreensão de liquidez e compromissos',
+          'Leitura prática entre recursos disponíveis para uso imediato e ativos imobilizados, favorecendo decisões mais prudentes.'
+        ],
+        [
+          'Preparação para conversas com assessores',
+          'Organização prévia de dúvidas e documentos para tornar reuniões com advogados, contadores e instituições muito mais objetivas.'
+        ],
+        [
+          'Respeito à autonomia da família',
+          'Processo conduzido no ritmo dos titulares, com possibilidade de envolver cônjuge e herdeiros quando a família julgar oportuno.'
         ]
       ],
+      secaoProcessoTitulo: 'Como conduzimos a organização',
       comoAjudamos: [
-        ['Escuta dos objetivos da família', 'Conversamos sobre seu padrão de vida atual, planos para os próximos anos e cuidado com os herdeiros.'],
-        ['Organização visual das informações', 'Estruturamos um panorama claro, sem planilhas confusas, facilitando o diálogo em família.'],
-        ['Alinhamento com seus assessores legais', 'Respeitamos e apoiamos o trabalho técnico do seu advogado e do seu contador de confiança.']
+        ['Levantamento e escuta', 'Entendemos como o patrimônio está distribuído hoje e quais são as principais preocupações da família.'],
+        ['Consolidação visual e didática', 'Organizamos um quadro claro de ativos, liquidez e objetivos, sem planilhas excessivamente técnicas.'],
+        ['Pauta estruturada para especialistas', 'Preparamos os pontos que merecem validação formal junto aos seus assessores jurídicos, contábeis ou financeiros.']
+      ],
+      oQueNaoFazemos: [
+        'Não elaboramos testamentos, contratos societários, holdings nem pareceres jurídicos ou tributários — atividades privativas de advogados e contadores habilitados.',
+        'Não solicitamos senhas bancárias nem assumimos guarda ou administração de bens.'
       ],
       riscosECuidados: [
-        'Atos jurídicos, societários, fiscais e testamentários são privativos de advogados e contadores habilitados; a atuação educativa da F4 não substitui parecer jurídico ou contábil.',
-        'Alterações na legislação tributária e sucessória podem modificar regras e custos ao longo do tempo.'
+        'Limites de escopo: a atuação da F4 nesta frente é organizacional e educativa, não substituindo consultoria jurídica, sucessória, contábil ou de valores mobiliários.',
+        'Mudanças legislativas: regras civis, sucessórias e tributárias podem sofrer alterações ao longo do tempo, exigindo revisão periódica com profissionais habilitados.'
       ],
       perguntas: [
         [
-          'Preciso informar senhas ou números de contas bancárias?',
-          'Nunca. Trabalhamos apenas com conversas estratégicas e organização das informações gerais que você desejar estruturar.'
+          'A F4 substitui o advogado ou o contador da minha família?',
+          'Não. Nosso trabalho complementa e facilita o diálogo com esses profissionais, ajudando você a organizar informações e objetivos antes de formalizar qualquer instrumento jurídico ou contábil.'
         ],
         [
-          'Meus filhos podem participar das reuniões?',
-          'Sim. Quando faz sentido para os pais, incluir a família ajuda a criar alinhamento e responsabilidade entre as gerações.'
+          'Preciso abrir extratos detalhados ou senhas na primeira conversa?',
+          'Não. A conversa inicial não exige envio de extratos nem valores sensíveis. Mesmo durante o trabalho de organização, nunca solicitamos senhas de acesso.'
+        ],
+        [
+          'Posso incluir cônjuge ou filhos nas conversas?',
+          'Sim. A participação de familiares fica inteiramente a seu critério e costuma contribuir para alinhar expectativas com tranquilidade.'
         ]
       ]
     },
     consorcio: {
       slug: 'consorcio',
       num: '02',
+      diagramType: 'consorcio',
       imagemId: 'photo-1477959858617-67f85cf4f1df',
       tituloMenu: 'Consórcio',
-      seoTitulo: 'Consórcio Planejado: Regras Explicadas com Clareza | F4 Partners',
+      seoTitulo: 'Consórcio: Custos, Regras e Contemplação | F4 Partners',
       seoDescricao:
-        'Entenda como funciona o consórcio para aquisição planejada de bens, taxas de administração, lances e prazos.',
-      chapeu: 'AQUISIÇÃO PLANEJADA',
-      titulo: 'Uma forma planejada de conquistar um bem, com as regras explicadas',
-      palavraDourada: 'planejada',
+        'Conheça taxas, reajustes, prazos e condições de contemplação antes de avaliar um consórcio.',
+      chapeu: 'COMPRA PLANEJADA E REGRAS CLARAS',
+      titulo: 'Consórcio: compreenda as regras antes de assumir um compromisso.',
+      palavraDourada: 'regras',
       subtitulo:
-        'Antes de aderir a qualquer grupo de consórcio, você merece enxergar com total transparência as taxas totais, os índices de reajuste e as regras reais de contemplação.',
+        'Entenda custos, reajustes, prazos e condições de contemplação para avaliar se o consórcio faz sentido para seu objetivo.',
+      aberturaParagrafos: [
+        'O consórcio pode ser uma alternativa de aquisição planejada, mas exige atenção às regras do grupo e ao compromisso financeiro assumido.',
+        'Antes de aderir, é importante compreender a taxa de administração, os reajustes, as condições de contemplação e as regras de cancelamento.',
+        'A F4 ajuda você a analisar esses pontos com clareza, sem promessas de contemplação ou de resultados.'
+      ],
+      secaoPontosChapeu: 'Análise prévia',
+      secaoPontosTitulo: 'O que precisa ficar claro antes de qualquer adesão',
       pontosPrincipais: [
         [
-          'Regras explicadas linha por linha',
-          'Detalhamos taxa de administração, fundo de reserva, seguro opcional e índice anual de atualização da carta e das parcelas.'
+          'Composição completa dos custos',
+          'Leitura detalhada da taxa de administração total e anualizada, fundo de reserva e eventuais seguros previstos no regulamento.'
         ],
         [
-          'Respeito ao seu fluxo mensal',
-          'Avaliamos se a parcela cabe com conforto no orçamento, sem pressionar sua reserva de segurança.'
+          'Critérios de reajuste anual',
+          'Entendimento de como índices como INCC ou IPCA atualizam o valor da carta de crédito e também as parcelas mensais ao longo do grupo.'
         ],
         [
-          'Administradoras fiscalizadas',
-          'Analisamos exclusivamente grupos geridos por administradoras autorizadas e supervisionadas pelo Banco Central do Brasil.'
+          'Regras reais de contemplação',
+          'Compreensão de sorteios, modalidades de lance (livre, fixo ou embutido) e histórico de assembleias, sem criar expectativa de data certa.'
+        ],
+        [
+          'Adequação ao orçamento familiar',
+          'Avaliação prudente do peso da parcela no fluxo mensal para evitar desistências antecipadas e penalidades contratuais.'
         ]
       ],
+      secaoProcessoTitulo: 'Como apoiamos sua análise',
       comoAjudamos: [
-        ['Análise de prazo e objetivo', 'Verificamos se o seu projeto comporta o tempo natural de um grupo de consórcio sem urgência imediata.'],
-        ['Comparação transparente de custos', 'Colocamos na ponta do lápis todas as taxas e regras contratuais antes de qualquer assinatura.'],
-        ['Orientação em assembleias e lances', 'Explicamos o funcionamento histórico do grupo, modalidades de lance e etapas de faturamento do bem.']
+        ['Avaliação de objetivo e urgência', 'Verificamos se o seu prazo é compatível com a dinâmica sem data garantida do consórcio.'],
+        ['Leitura comparativa do regulamento', 'Analisamos taxas, índice de correção, regras de lance e condições de uso do crédito em administradoras autorizadas pelo Banco Central.'],
+        ['Esclarecimento sobre vínculos e contratação', 'Informamos com transparência as condições da administradora e eventual atuação de representante autorizado antes de qualquer assinatura.']
       ],
       riscosECuidados: [
-        'Sem data fixa de contemplação: em nenhum consórcio existe promessa de data certa para contemplação, seja por sorteio ou por oferta de lance.',
-        'Correção periódica das parcelas: o crédito e as prestações sofrem reajuste anual pelo índice previsto em contrato (como INCC ou IPCA) para preservar o poder de compra do grupo.',
-        'Regras de cancelamento: a desistência antecipada segue as condições contratuais e legais de restituição e eventuais redutores previstos na Lei dos Consórcios.'
+        'Inexistência de data garantida: nenhuma administradora ou intermediário pode prometer contemplação em mês específico, nem por sorteio nem por lance.',
+        'Variação das prestações: as parcelas são reajustadas periodicamente conforme o índice contratual do grupo, exigindo folga orçamentária.',
+        'Desistência e cancelamento: o encerramento antecipado está sujeito às regras de restituição e eventuais redutores previstos em contrato e na Lei nº 11.795/2008.'
       ],
       perguntas: [
         [
-          'Existe promessa de ser contemplado nos primeiros meses?',
-          'Não. Desconfie de qualquer promessa de data marcada. A contemplação ocorre apenas por sorteio oficial ou pelo maior lance vencedor conforme regras e saldo da assembleia.'
+          'Consórcio tem juros?',
+          'O consórcio não cobra juros remuneratórios como um financiamento tradicional, mas possui custos obrigatórios — principalmente a taxa de administração e a correção monetária periódica do crédito e das parcelas.'
         ],
         [
-          'Quais custos existem se o consórcio não cobra juros?',
-          'Embora não haja juros remuneratórios, incidem taxa de administração diluída no prazo, fundo de reserva (quando previsto) e a atualização monetária anual da carta.'
+          'Quais taxas são cobradas?',
+          'Em geral incidem a taxa de administração diluída no prazo do grupo, o fundo de reserva (destinado à saúde financeira do grupo) e, quando contratado, o seguro prestamista, além de taxas operacionais previstas em regulamento.'
+        ],
+        [
+          'Como funcionam os reajustes?',
+          'Para manter o poder de compra da carta de crédito, o saldo e as parcelas são corrigidos periodicamente (geralmente a cada 12 assembleias) pelo índice definido no contrato, como INCC para imóveis ou IPCA/tabela do fabricante em outros segmentos.'
+        ],
+        [
+          'Posso ser contemplado em uma data específica?',
+          'Não. A contemplação depende exclusivamente de sorteio nas assembleias mensais ou da vitória em oferta de lance conforme as regras e disponibilidade de caixa do grupo. Qualquer promessa de data certa deve ser rejeitada.'
+        ],
+        [
+          'O que acontece se eu desistir?',
+          'O consorciado excluído continua concorrendo aos sorteios específicos de excluídos para devolução dos valores pagos (ou ao final do grupo), descontadas a taxa de administração proporcional e eventuais cláusulas penais previstas no contrato.'
+        ],
+        [
+          'Como avaliar se a parcela cabe no orçamento?',
+          'Recomendamos considerar não apenas a parcela inicial, mas também cenários de reajuste anual do índice do contrato e a preservação da sua reserva de emergência, sem comprometer despesas essenciais da família.'
         ]
       ]
     },
     seguros: {
       slug: 'seguros',
       num: '03',
+      diagramType: 'seguros',
       imagemId: 'photo-1480714378408-67cf0d13bc1b',
       tituloMenu: 'Seguros',
-      seoTitulo: 'Seguros e Proteção Familiar | F4 Partners',
+      seoTitulo: 'Seguros e Proteção Patrimonial Familiar | F4 Partners',
       seoDescricao:
-        'Proteção financeira para você e para quem depende de você, com explicação clara de coberturas, prazos e carências.',
-      chapeu: 'AMPARO E TRANQUILIDADE FAMILIAR',
-      titulo: 'Proteção para você e para quem depende de você',
-      palavraDourada: 'Proteção',
+        'Compreenda coberturas, condições e riscos para avaliar alternativas de proteção financeira para sua família.',
+      chapeu: 'PROTEÇÃO PATRIMONIAL E FAMILIAR',
+      titulo: 'Proteção patrimonial começa por compreender o que sua família precisa.',
+      palavraDourada: 'compreender',
       subtitulo:
-        'O seguro certo protege a dignidade da família e oferece liquidez rápida em momentos delicados — desde que cada cobertura, carência e exclusão seja compreendida com clareza.',
+        'Conheça alternativas de proteção, coberturas e condições para avaliar o que faz sentido para sua realidade.',
+      aberturaParagrafos: [
+        'Proteger a família envolve compreender responsabilidades, necessidades e riscos.',
+        'Um seguro pode oferecer proteção financeira em determinadas situações, mas cada apólice possui condições, limites, carências e exclusões.',
+        'A F4 ajuda a tornar essas informações mais claras para que você possa avaliar as alternativas com consciência.'
+      ],
+      secaoPontosChapeu: 'Compreensão da apólice',
+      secaoPontosTitulo: 'Elementos que devem ser avaliados com atenção',
       pontosPrincipais: [
         [
-          'Liquidez imediata para a família',
-          'Recursos que amparam cônjuge e filhos rapidamente para despesas essenciais e custeio sucessório, sem depender do término de inventário.'
+          'Dimensionamento da necessidade real',
+          'Avaliação das despesas familiares, compromissos financeiros e liquidez necessária em cenários imprevistos, evitando excessos ou lacunas.'
         ],
         [
-          'Tradução completa da apólice',
-          'Lemos junto com você coberturas em vida, invalidez, doenças graves, franquias, prazos de carência e riscos excluídos.'
+          'Coberturas em vida e sucessórias',
+          'Diferenciação clara entre coberturas por morte, invalidez, doenças graves, assistência e liquidez imediata aos beneficiários.'
         ],
         [
-          'Dimensionamento sob medida',
-          'Nem cobertura de menos que deixe a família desprotegida, nem custo excessivo fora da necessidade real do seu momento de vida.'
+          'Carências, franquias e exclusões',
+          'Leitura objetiva das condições gerais para compreender situações não cobertas, prazos de espera e critérios de reenquadramento etário.'
+        ],
+        [
+          'Declaração pessoal de saúde',
+          'Consciência sobre a importância do preenchimento exato e verdadeiro das informações médicas para resguardar a validade da apólice.'
         ]
       ],
+      secaoProcessoTitulo: 'Como funciona essa avaliação',
       comoAjudamos: [
-        ['Estudo da necessidade de proteção', 'Mapeamos quem depende financeiramente de você e qual reserva traria verdadeira paz à família.'],
-        ['Cotação em seguradoras reguladas', 'Comparamos opções sólidas devidamente registradas na SUSEP, por meio de corretagem habilitada.'],
-        ['Revisão cuidadosa antes da adesão', 'Apoiamos o preenchimento fiel da declaração pessoal de saúde e a conferência das condições gerais.']
+        ['Mapeamento de responsabilidades', 'Conversamos sobre quem depende de você, qual reserva já existe e qual objetivo a proteção deve cumprir.'],
+        ['Explicação das condições técnicas', 'Traduzimos os termos das propostas (capital segurado, vigência, atualização e riscos excluídos) em linguagem direta.'],
+        ['Encaminhamento regulado', 'Quando houver interesse na contratação, a intermediação ocorre estritamente por corretor de seguros habilitado perante a SUSEP, com transparência sobre vínculos e remuneração.']
       ],
       riscosECuidados: [
-        'Carências e riscos excluídos: toda apólice possui prazos de carência, limites etários e situações excluídas que devem ser lidos integralmente antes da contratação.',
-        'Exatidão na declaração de saúde: informar dados médicos verdadeiros e completos é indispensável para preservar o direito da família à indenização.',
-        'A intermediação de seguros segue estritamente a regulamentação da SUSEP e atuação de corretor habilitado.'
+        'Condições gerais da apólice: todo contrato de seguro possui riscos excluídos, prazos de carência e regras de aceitação técnica definidas pela seguradora.',
+        'Habilitação regulatória: a atividade de corretagem e intermediação de seguros é privativa de corretores habilitados e registrados na SUSEP, nos termos da legislação vigente.'
       ],
       perguntas: [
         [
-          'Tenho cerca de 60 anos ou mais. Ainda consigo contratar proteção?',
-          'Existem produtos específicos para diferentes faixas etárias e perfis de saúde. Cada seguradora aplica critérios próprios de aceitação médica, limites de capital e enquadramento tarifário.'
+          'Como calcular uma necessidade de proteção?',
+          'Costuma-se considerar o custo anual de manutenção da família, o tempo necessário para reorganização financeira dos dependentes, eventuais despesas de transição sucessória e as reservas líquidas que a família já possui.'
         ],
         [
-          'O seguro de vida entra em inventário?',
-          'Pela legislação brasileira (Art. 794 do Código Civil), o capital estipulado no seguro de vida não está sujeito às dívidas do segurado nem se considera herança para todos os efeitos de direito, sendo pago diretamente aos beneficiários indicados.'
+          'Quais coberturas existem?',
+          'Variam conforme a seguradora e o produto, podendo incluir cobertura por falecimento, invalidez permanente total ou parcial, diagnóstico de doenças graves, diárias por incapacidade temporária e assistências específicas.'
+        ],
+        [
+          'O que são carências e exclusões?',
+          'Carência é o período inicial após a contratação durante o qual determinados eventos ainda não têm cobertura. Exclusões são situações expressamente previstas nas condições gerais para as quais não há pagamento de indenização.'
+        ],
+        [
+          'Como comparar propostas?',
+          'Além do valor mensal do prêmio, é fundamental comparar o capital segurado de cada cobertura, a regra de reajuste por faixa etária ou inflação, se o produto é temporário ou vitalício, as franquias e os riscos excluídos.'
+        ],
+        [
+          'Quem pode intermediar a contratação?',
+          'Exclusivamente corretores de seguros (pessoas físicas ou jurídicas) devidamente habilitados e registrados na SUSEP. Quando aplicável, identificamos formalmente o corretor responsável antes de qualquer proposta.'
+        ],
+        [
+          'Como funciona a remuneração pela intermediação?',
+          'No mercado segurador, a corretagem habilitada é usualmente remunerada por comissão já contemplada no prêmio comercial da apólice, conforme regulamentação aplicável — informação que é esclarecida com transparência ao cliente.'
         ]
       ]
     },
     'educacao-financeira': {
       slug: 'educacao-financeira',
       num: '04',
+      diagramType: 'educacao',
       imagemId: 'photo-1497366216548-37526070297c',
       tituloMenu: 'Educação financeira',
-      seoTitulo: 'Educação Financeira no Seu Ritmo | F4 Partners',
+      seoTitulo: 'Educação Financeira para Decisões Mais Conscientes | F4',
       seoDescricao:
-        'Aprenda com calma e em português simples a entender cenários, custos e riscos para tomar decisões melhores.',
-      chapeu: 'CONHECIMENTO CLARO E SEM PRESSA',
-      titulo: 'Aprender com calma, no seu ritmo, a tomar decisões melhores',
-      palavraDourada: 'calma,',
+        'Aprenda conceitos financeiros em linguagem clara e desenvolva autonomia para compreender custos, riscos e alternativas.',
+      chapeu: 'EDUCAÇÃO FINANCEIRA APLICADA',
+      titulo: 'Compreenda melhor o dinheiro. Decida com mais autonomia.',
+      palavraDourada: 'autonomia.',
       subtitulo:
-        'Você não precisa decorar jargões em inglês nem acompanhar telas piscando para compreender o que acontece com o seu dinheiro e conversar de igual para igual com qualquer gerente.',
+        'Aprenda conceitos financeiros importantes em conversas claras, práticas e adaptadas às suas dúvidas.',
+      aberturaParagrafos: [
+        'Você não precisa dominar o vocabulário do mercado financeiro para tomar decisões mais conscientes.',
+        'A educação financeira ajuda a compreender conceitos como inflação, juros, câmbio, liquidez, custos e riscos.',
+        'A F4 transforma esses assuntos em explicações práticas, para que você desenvolva mais segurança ao avaliar alternativas e conversar com profissionais do mercado.'
+      ],
+      secaoPontosChapeu: 'Benefícios diretos',
+      secaoPontosTitulo: 'O que você desenvolve ao longo dos encontros',
       pontosPrincipais: [
         [
-          'Português direto e respeitoso',
-          'Explicamos inflação, taxas de juros, câmbio, custos embutidos e diversificação com exemplos concretos da vida real.'
+          'Aprender sem jargões',
+          'Tradução de siglas e mecanismos do mercado financeiro para exemplos objetivos e compreensíveis.'
         ],
         [
-          'Senso crítico para decidir sozinho',
-          'Você aprende quais perguntas fazer antes de aceitar qualquer produto financeiro oferecido no mercado.'
+          'Compreender conceitos do cotidiano',
+          'Entendimento claro sobre poder de compra, inflação, taxas de juros, funcionamento do câmbio e liquidez.'
         ],
         [
-          'Encontros individuais ou com a família',
-          'Sessões tranquilas adaptadas exatamente às suas dúvidas, podendo incluir cônjuge e filhos.'
+          'Fazer perguntas melhores',
+          'Repertório prático para questionar prazos, taxas embutidas e conflitos de interesse ao conversar com gerentes ou assessores.'
+        ],
+        [
+          'Reconhecer custos e riscos',
+          'Capacidade de identificar a relação entre retorno esperado, oscilação, liquidez e custos totais antes de decidir.'
+        ],
+        [
+          'Desenvolver autonomia',
+          'Mais segurança intelectual para participar ativamente das escolhas que envolvem o patrimônio da sua família.'
         ]
       ],
+      secaoProcessoTitulo: 'Formato das conversas educativas',
       comoAjudamos: [
-        ['Mapeamento das suas dúvidas', 'Ouvimos quais temas hoje geram insegurança ou parecem confusos no seu dia a dia financeiro.'],
-        ['Conversas didáticas sob medida', 'Encontros objetivos e sem pressa, focados no entendimento prático dos conceitos e riscos.'],
-        ['Resumos claros para consulta', 'Materiais síntese em letra grande e linguagem limpa para você revisar sempre que quiser.']
+        ['Identificação das dúvidas reais', 'Partimos exatamente dos temas que você deseja compreender melhor, sem roteiros engessados.'],
+        ['Encontros didáticos individuais ou familiares', 'Explicações estruturadas no seu ritmo, com espaço aberto para perguntas.'],
+        ['Síntese prática para consulta', 'Material de apoio objetivo com os conceitos-chave abordados nos encontros.']
       ],
       riscosECuidados: [
-        'As sessões possuem natureza estritamente educativa e didática, não constituindo análise ou recomendação individualizada de valores mobiliários.',
-        'Todo produto financeiro envolve riscos, cabendo sempre ao cliente a decisão final sobre suas escolhas.'
+        'Distinção regulatória (CVM): atividades de educação financeira destinam-se à transmissão de conhecimento técnico e conceitual, não envolvendo recomendação individualizada de títulos ou valores mobiliários.',
+        'Autonomia do participante: toda decisão futura tomada pelo cliente a partir do aprendizado envolve avaliação própria e riscos inerentes ao mercado.'
       ],
       perguntas: [
         [
-          'Não tenho facilidade com aplicativos. Vou conseguir acompanhar?',
-          'Com toda certeza. Nosso método foi pensado justamente para ir passo a passo, repetindo quantas vezes for preciso e com total paciência.'
+          'Qual a diferença entre educação financeira e consultoria de investimentos?',
+          'A educação financeira ensina conceitos, funcionamento de mercados, leitura de custos e avaliação de riscos de forma didática. Já a consultoria ou análise de valores mobiliários envolve recomendação específica sobre ativos regulados e exige registro próprio perante a CVM.'
         ],
         [
-          'Qual a duração da primeira conversa?',
-          'A conversa inicial dura cerca de 20 minutos, é totalmente gratuita e serve para você conhecer nossa didática com calma.'
+          'Preciso ter conhecimento prévio de finanças?',
+          'Não. Os encontros são adaptados ao seu ponto de partida, explicando cada conceito do zero com objetividade e respeito.'
+        ],
+        [
+          'Posso participar junto com familiares?',
+          'Sim. Encontros em família são uma excelente oportunidade para aproximar gerações em torno da educação patrimonial.'
         ]
       ]
     },
     sobre: {
       slug: 'sobre',
       num: '05',
+      diagramType: 'sobre',
       imagemId: 'photo-1449824913935-59a10b8d2000',
-      tituloMenu: 'Sobre nós',
-      seoTitulo: 'Sobre Nós: Sócios e 20 Anos de Trajetória | F4 Partners',
+      tituloMenu: 'Sobre a F4',
+      seoTitulo: 'Sobre a F4 Partners | Experiência e Orientação Patrimonial',
       seoDescricao:
-        'Conheça os sócios, os princípios e os 20 anos de trajetória no mercado financeiro da F4 Partners.',
-      chapeu: 'QUEM SOMOS · 20 ANOS DE TRAJETÓRIA',
-      titulo: 'Duas décadas de mercado financeiro a serviço da clareza e da sua autonomia',
+        'Conheça a trajetória, os valores e a abordagem da F4 Partners em educação e organização patrimonial.',
+      chapeu: 'SOBRE A F4 PARTNERS',
+      titulo: 'Experiência financeira construída ao longo de duas décadas. Relações guiadas por clareza e respeito.',
       palavraDourada: 'clareza',
       subtitulo:
-        'A F4 Partners une experiência sênior de mercado com atendimento próximo e humano — para que pessoas que construíram patrimônio em real possam diversificar entendendo cada passo e cada risco.',
+        'A F4 Partners reúne experiência de mercado e uma forma próxima de orientar pessoas e famílias.',
+      aberturaParagrafos: [
+        'A F4 Partners reúne experiência de mercado e uma forma próxima de orientar pessoas e famílias.',
+        'Ao longo de 20 anos de trajetória, acompanhamos diferentes cenários econômicos e aprendemos que decisões patrimoniais importantes exigem mais do que informação: exigem compreensão, prudência e confiança.',
+        'Nosso compromisso é explicar com clareza, respeitar a autonomia de cada cliente e construir relações baseadas em transparência.'
+      ],
+      secaoPontosChapeu: 'Origem e princípios',
+      secaoPontosTitulo: 'Os compromissos que orientam nossa atuação',
       pontosPrincipais: [
         [
-          'Clareza antes de qualquer passo',
-          'Defendemos uma regra simples: ninguém deve colocar o patrimônio de uma vida inteira em algo cujos custos e riscos não tenham sido explicados em português claro.'
+          'Origem da F4 Partners',
+          'Criada a partir da percepção prática de que muitas famílias construíram patrimônio relevante, mas recebiam explicações apressadas ou repletas de jargões na hora de avaliar alternativas internacionais e de organização.'
         ],
         [
-          '20 anos de vivência real',
-          'Atravessamos diferentes ciclos econômicos no Brasil e no mundo, trazendo maturidade, prudência e visão de longo prazo para cada conversa.'
+          'Compreensão acima da pressa',
+          'Nenhum movimento patrimonial precisa ser decidido por impulso. Priorizamos o entendimento completo de mecanismos, custos e riscos antes de qualquer passo.'
         ],
         [
-          'Autonomia inegociável do cliente',
-          'Orientamos, educamos e acompanhamos de perto, mas as contas são sempre suas e a palavra final sobre o seu patrimônio pertence exclusivamente a você.'
+          'Respeito à autonomia do titular',
+          'Não substituímos a vontade do cliente nem movimentamos recursos em seu lugar. Fortalecemos sua capacidade de decidir com consciência.'
+        ],
+        [
+          'Transparência sobre escopo, vínculos e remuneração',
+          'Informamos com clareza onde começa e onde termina nossa atuação educativa e organizacional, como somos remunerados em cada serviço e quando uma demanda requer profissional habilitado específico.'
         ]
       ],
+      secaoProcessoTitulo: 'Governança no relacionamento com o cliente',
       comoAjudamos: [
-        ['Escuta atenta e sem pressa', 'Cada família tem uma história, um ritmo e um nível de conforto com oscilações que precisam ser respeitados.'],
-        ['Transparência documental', 'Antes de qualquer contratação, explicamos por escrito o escopo educativo, os riscos e a forma de remuneração aplicável.'],
-        ['Harmonia com seus profissionais', 'Dialogamos com respeito junto ao advogado e ao contador de confiança da sua família.']
+        ['Conversa inicial sem pressão comercial', 'Espaço gratuito de 20 minutos para apresentação mútua, escuta de dúvidas e verificação de aderência.'],
+        ['Definição clara de escopo e condições', 'Apresentação transparente do formato de trabalho, limites regulatórios e remuneração aplicável antes de iniciar.'],
+        ['Diálogo colaborativo com seus assessores', 'Atuação respeitosa ao lado de contadores, advogados e demais profissionais de confiança da família.']
       ],
       riscosECuidados: [
-        'A F4 tem caráter educacional e não garante resultados. Ativos digitais e produtos de investimento envolvem riscos, incluindo perda parcial ou total do valor investido. A decisão é sempre do cliente.'
+        'Limites regulatórios e transparência: a F4 Partners atua em orientação patrimonial e educação financeira nos limites do escopo contratado, sem custodiar valores de clientes nem prometer resultados financeiros.'
       ],
       perguntas: [
         [
-          'Como agendar uma primeira conversa com os sócios ou equipe?',
-          'Basta clicar no botão "Conversar no WhatsApp (20 min, sem custo)" ou escolher seu melhor período na página Agendar conversa.'
+          'Como funciona a remuneração e eventuais vínculos da F4 Partners?',
+          'Em programas de educação e orientação patrimonial, a remuneração ocorre conforme proposta apresentada previamente ao cliente. Quando uma demanda envolver serviços regulados intermediados por parceiros ou corretores habilitados, os vínculos institucionais e a forma de remuneração são informados antes de qualquer contratação.'
+        ],
+        [
+          'Como agendar uma conversa inicial com a equipe da F4?',
+          'Você pode solicitar um horário diretamente na página Agendar conversa ou entrar em contato pelo WhatsApp para alinhar o melhor período.'
         ]
       ]
     },
     banker: {
       slug: 'banker',
       num: 'B1',
+      diagramType: 'institucional',
       imagemId: 'photo-1477959858617-67f85cf4f1df',
-      tituloMenu: 'Parceria Institucional (Banker)',
-      seoTitulo: 'Programa Institucional para Profissionais | F4 Partners',
+      tituloMenu: 'Relacionamento Institucional',
+      seoTitulo: 'Relacionamento Institucional para Profissionais | F4 Partners',
       seoDescricao:
-        'Página dedicada a profissionais do setor interessados em conhecer a atuação institucional da F4 Partners.',
-      chapeu: 'ÁREA INSTITUCIONAL · PROFISSIONAIS',
-      titulo: 'Atuação conjunta para profissionais que valorizam ética e visão de longo prazo',
+        'Informações institucionais para profissionais do mercado interessados em conhecer a abordagem educativa da F4 Partners.',
+      chapeu: 'RELACIONAMENTO INSTITUCIONAL',
+      titulo: 'Diálogo institucional para profissionais que valorizam clareza, ética e visão de longo prazo.',
       palavraDourada: 'ética',
       subtitulo:
-        'Ambiente dedicado a profissionais de relacionamento que desejam conhecer nossa estrutura educativa, governança de atendimento e padrões de conformidade.',
+        'Espaço destinado a profissionais de relacionamento que desejam conhecer nossa metodologia educativa, padrões de governança e limites de atuação.',
+      aberturaParagrafos: [
+        'Mantemos diálogo aberto com profissionais que compartilham do compromisso com explicações transparentes, respeito à autonomia do cliente e observância rigorosa às normas aplicáveis.'
+      ],
       pontosPrincipais: [
-        ['Metodologia educativa estruturada', 'Roteiros claros de apresentação, comunicação transparente de riscos e respeito ao perfil de cada família.'],
-        ['Retaguarda sênior de 20 anos', 'Apoio técnico da diretoria em reuniões e esclarecimento de dúvidas operacionais.'],
-        ['Rigor em conformidade', 'Observância estrita às diretrizes jurídicas e regulatórias em toda comunicação institucional.']
+        ['Metodologia educativa estruturada', 'Processos claros de comunicação de custos, riscos e limites operacionais.'],
+        ['Experiência sênior', 'Duas décadas de vivência prática no acompanhamento de famílias e empresários.'],
+        ['Conformidade e transparência', 'Alinhamento formal sobre escopo regulatório, vínculos e responsabilidades de cada parte.']
       ],
       comoAjudamos: [
-        ['Conversa institucional reservada', 'Apresentação mútua de trajetória profissional, certificações e princípios de trabalho.'],
-        ['Alinhamento jurídico e operacional', 'Detalhamento formal de escopo, regras de conduta e documentação exigida.'],
-        ['Capacitação contínua', 'Integração às trilhas formativas internas e ao Método Aliança.']
+        ['Reunião institucional', 'Apresentação mútua de trajetória, habilitações profissionais e princípios de atuação.'],
+        ['Alinhamento formal de escopo', 'Verificação jurídica e operacional das possibilidades de cooperação dentro das normas vigentes.']
       ],
       riscosECuidados: [
-        'Página destinada exclusivamente ao relacionamento institucional com profissionais do setor. Condições e requisitos regulatórios são tratados em reunião privada.'
+        'Página de caráter exclusivamente institucional voltada a profissionais. Qualquer parceria depende de validação prévia de habilitações e conformidade regulatória.'
       ],
       perguntas: [],
       foraDoMenu: true
@@ -553,26 +846,30 @@ export const DEFAULT_SITE_DATA: SiteData = {
     'metodo-alianca': {
       slug: 'metodo-alianca',
       num: 'B2',
+      diagramType: 'educacao',
       imagemId: 'photo-1486406146926-c627a92ad1ab',
       tituloMenu: 'Método Aliança',
-      seoTitulo: 'Método Aliança — Formação Consultiva | F4 Partners',
+      seoTitulo: 'Método Aliança — Formação em Comunicação Patrimonial | F4 Partners',
       seoDescricao:
-        'Conheça o Método Aliança de formação profissional e comunicação clara da F4 Partners.',
+        'Conheça o Método Aliança de formação em atendimento humano e comunicação financeira clara.',
       chapeu: 'FORMAÇÃO PROFISSIONAL F4',
-      titulo: 'Método Aliança: excelência no acompanhamento humano e comunicação sem jargões',
+      titulo: 'Método Aliança: formação para um atendimento patrimonial claro e centrado na pessoa.',
       palavraDourada: 'Aliança:',
       subtitulo:
-        'Programa formativo voltado ao desenvolvimento da escuta ativa, postura ética e tradução clara de conceitos patrimoniais e de risco.',
+        'Programa formativo voltado ao desenvolvimento da escuta ativa, postura ética e explicação acessível de conceitos financeiros e riscos.',
+      aberturaParagrafos: [
+        'O Método Aliança reúne boas práticas de comunicação e organização de atendimento para profissionais que desejam explicar temas patrimoniais sem jargões e sem pressão comercial.'
+      ],
       pontosPrincipais: [
-        ['Didática centrada na pessoa', 'Como conduzir reuniões claras para que o cliente compreenda cenários e decida com verdadeira autonomia.'],
-        ['Relacionamento de longo prazo', 'Construção de confiança sólida com famílias e empresários ao longo das gerações.'],
-        ['Estudos de casos práticos', 'Simulações de atendimento, checklists de transparência e boas práticas de conformidade.']
+        ['Didática acessível', 'Como estruturar explicações compreensíveis que preservem a autonomia de decisão do cliente.'],
+        ['Relacionamento de longo prazo', 'Postura prudente e transparente na construção de confiança ao longo do tempo.'],
+        ['Boas práticas de conformidade', 'Atenção permanente aos limites regulatórios entre educação e atividades privativas.']
       ],
       comoAjudamos: [
-        ['Informações sobre próximas turmas', 'Entre em contato pelo WhatsApp para consultar o calendário e os pré-requisitos do programa.']
+        ['Informações sobre turmas', 'Entre em contato para consultar o calendário e o formato dos encontros formativos.']
       ],
       riscosECuidados: [
-        'Programa de capacitação profissional de finalidade exclusivamente educacional; não constitui promessa de ganhos comerciais ou resultados financeiros.'
+        'Programa de capacitação de natureza estritamente educacional; não confere habilitação regulatória nem constitui promessa de resultados comerciais.'
       ],
       perguntas: [],
       foraDoMenu: true
@@ -580,26 +877,30 @@ export const DEFAULT_SITE_DATA: SiteData = {
     cursos: {
       slug: 'cursos',
       num: 'B3',
+      diagramType: 'educacao',
       imagemId: 'photo-1497366216548-37526070297c',
-      tituloMenu: 'Cursos F4',
-      seoTitulo: 'Cursos e Trilhas Educacionais | F4 Partners',
+      tituloMenu: 'Trilhas Educacionais',
+      seoTitulo: 'Trilhas de Educação Financeira | F4 Partners',
       seoDescricao:
-        'Trilhas educacionais da F4 Partners sobre organização patrimonial, diversificação em dólar e leitura de riscos.',
+        'Módulos educativos sobre conceitos financeiros, organização patrimonial e leitura de riscos.',
       chapeu: 'TRILHAS EDUCACIONAIS F4',
-      titulo: 'Cursos F4: aprendizado estruturado para cuidar melhor do seu patrimônio',
-      palavraDourada: 'aprendizado',
+      titulo: 'Trilhas educacionais para compreender conceitos financeiros com clareza.',
+      palavraDourada: 'clareza.',
       subtitulo:
-        'Módulos didáticos em linguagem acessível sobre organização financeira familiar, funcionamento do dólar e avaliação consciente de riscos.',
+        'Módulos didáticos sobre organização patrimonial, funcionamento do câmbio e leitura consciente de custos e riscos.',
+      aberturaParagrafos: [
+        'Nossas trilhas organizam conceitos fundamentais em etapas progressivas, permitindo que você estude no seu tempo e formule perguntas mais conscientes.'
+      ],
       pontosPrincipais: [
-        ['Passo a passo do zero', 'Aulas gravadas e encontros ao vivo desenhados em letra clara e linguagem direta, sem pressa.'],
-        ['Aplicação prática e responsável', 'Como organizar documentos, compreender taxas cambiais e manter controle total sobre suas contas.'],
-        ['Espaço aberto para dúvidas', 'Acompanhamento próximo para que nenhuma pergunta fique sem resposta.']
+        ['Conteúdo progressivo', 'Módulos diretos, sem excesso de termos técnicos.'],
+        ['Foco em compreensão de riscos', 'Leitura equilibrada de custos, liquidez e oscilações.'],
+        ['Espaço para esclarecimento de dúvidas', 'Apoio didático para consolidar o entendimento dos conceitos.']
       ],
       comoAjudamos: [
-        ['Consulte os módulos disponíveis', 'Fale com nossa equipe no WhatsApp para conhecer a grade atual e o formato das aulas.']
+        ['Consulta de disponibilidade', 'Agende uma conversa ou fale pelo WhatsApp para conhecer os módulos atuais.']
       ],
       riscosECuidados: [
-        'Todo o conteúdo dos cursos possui caráter estritamente educativo e informativo, não configurando recomendação de investimento nem promessa de rentabilidade.'
+        'Conteúdo exclusivamente educativo e informativo, sem recomendação de investimento nem promessa de retorno.'
       ],
       perguntas: [],
       foraDoMenu: true

@@ -16,18 +16,27 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'F4 Partners | Orientação Educacional para Diversificar em Dólar',
+    default: 'F4 Partners | Diversificação Internacional e Orientação Patrimonial',
     template: '%s'
   },
   description:
-    'Orientação educacional, com 20 anos de mercado financeiro, para diversificar parte do patrimônio em dólar com clareza sobre os riscos. A decisão é sempre sua.',
+    'Conheça a F4 Partners. Orientação educacional e acompanhamento para compreender alternativas de diversificação internacional e organização patrimonial.',
+  alternates: {
+    canonical: '/'
+  },
   openGraph: {
     type: 'website',
     locale: 'pt_BR',
     siteName: 'F4 Partners',
-    title: 'F4 Partners | Seu patrimônio não precisa depender só do real',
+    title: 'F4 Partners | Diversificação Internacional e Orientação Patrimonial',
     description:
-      'Orientação educacional, com 20 anos de mercado financeiro, para diversificar em dólar com clareza sobre os riscos.'
+      'Conheça a F4 Partners. Orientação educacional e acompanhamento para compreender alternativas de diversificação internacional e organização patrimonial.'
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'F4 Partners | Diversificação Internacional e Orientação Patrimonial',
+    description:
+      'Conheça a F4 Partners. Orientação educacional e acompanhamento para compreender alternativas de diversificação internacional e organização patrimonial.'
   }
 };
 
