@@ -52,20 +52,17 @@ export function PageHero({
           style={{ y, opacity: o }}
           className="relative mx-auto max-w-[1320px] px-6 pb-16 pt-14 sm:px-10 md:pb-24 md:pt-20"
         >
-          <Reveal>
-            <p className="eyebrow mb-6">{eyebrow}</p>
-          </Reveal>
           <SplitHeading
             as="h1"
             text={title}
             gold={gold}
-            className="max-w-5xl font-extrabold text-[clamp(2.05rem,4.8vw,4.35rem)] leading-[1.05] tracking-[-0.03em]"
+            className="max-w-3xl font-extrabold text-[clamp(1.9rem,3.7vw,3.3rem)] leading-[1.08] tracking-[-0.03em]"
           />
           <Reveal delay={0.18}>
-            <p className="mt-6 max-w-3xl text-[18px] leading-relaxed text-muted md:text-[20px]">{sub}</p>
+            <p className="mt-7 max-w-xl text-[17px] leading-[1.7] text-muted md:text-[19px]">{sub}</p>
           </Reveal>
           {children && (
-            <Reveal delay={0.28} className="mt-9 flex flex-wrap items-center gap-4">
+            <Reveal delay={0.28} className="mt-10 flex flex-wrap items-center gap-4">
               {children}
             </Reveal>
           )}

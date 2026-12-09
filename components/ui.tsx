@@ -470,11 +470,11 @@ export function FloatingWhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={data.config.textoBotaoWhatsapp}
-      className={`group fixed bottom-6 right-6 z-40 flex h-[56px] items-center rounded-full bg-[#25D366] px-[16px] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,0.55)] transition-all duration-[450ms] [transition-timing-function:cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-0.5 ${
+      className={`group fixed bottom-6 right-6 z-40 flex h-[58px] items-center rounded-full border border-gold/45 bg-[#0B1221]/95 px-[15px] text-ink shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-[450ms] [transition-timing-function:cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-0.5 ${
         visible ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-6 scale-90 opacity-0'
       }`}
     >
-      <WhatsAppIcon className="h-6 w-6 shrink-0" />
+      <F4Mark idPrefix="fab-f4" className="h-[26px] w-auto" />
       <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-bold opacity-0 transition-all duration-[450ms] [transition-timing-function:cubic-bezier(0.2,0.7,0.2,1)] group-hover:ml-2.5 group-hover:mr-1.5 group-hover:max-w-[260px] group-hover:opacity-100">
         {data.config.textoBotaoWhatsapp}
       </span>

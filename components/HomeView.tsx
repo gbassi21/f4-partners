@@ -71,7 +71,7 @@ export function HomeView() {
             style={{ y, opacity: o }}
             className="relative mx-auto flex min-h-[calc(100svh-16px)] max-w-[1320px] flex-col justify-center px-6 pb-14 pt-32 sm:px-10 md:pb-20"
           >
-            <h1 className="max-w-4xl font-extrabold text-[clamp(2.3rem,5.3vw,5.1rem)] leading-[1.03] tracking-[-0.035em]">
+            <h1 className="max-w-3xl font-extrabold text-[clamp(2.1rem,4.3vw,3.9rem)] leading-[1.06] tracking-[-0.035em]">
               {h.heroTitulo.split(' ').map((w, i) => (
                 <span
                   key={i}

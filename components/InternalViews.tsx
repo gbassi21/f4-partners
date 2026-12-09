@@ -53,12 +53,6 @@ export function ContentPageView({ slug }: { slug: string }) {
             <span aria-hidden>→</span>
           </Link>
         </Magnetic>
-        <Magnetic>
-          <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-            <WhatsAppIcon />
-            <span>{cfg.textoBotaoWhatsapp}</span>
-          </a>
-        </Magnetic>
       </PageHero>
 
       {/* Abertura conceitual + Diagrama próprio da solução (substitui fotos genéricas) */}
