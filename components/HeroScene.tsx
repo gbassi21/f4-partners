@@ -408,6 +408,143 @@ function Globe({ still }: { still: boolean }) {
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Globo estático (SVG): alternativa para navegadores sem WebGL        */
+/* ------------------------------------------------------------------ */
+
+const STATIC_VIEW = { lat0: 15, lon0: -30 };
+const SVG_C = 500; // centro do viewBox 1000x1000
+const SVG_R = 400; // raio do globo no viewBox
+
+type StaticPoint = { x: number; y: number; z: number };
+
+/** Projeção ortográfica: devolve o vetor unitário no referencial da câmera (z aponta para quem vê). */
+function projectStatic(lat: number, lon: number): StaticPoint {
+  const phi = (lat * Math.PI) / 180;
+  const lam = ((lon - STATIC_VIEW.lon0) * Math.PI) / 180;
+  const phi0 = (STATIC_VIEW.lat0 * Math.PI) / 180;
+  return {
+    x: Math.cos(phi) * Math.sin(lam),
+    y: Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(lam),
+    z: Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * Math.cos(phi) * Math.cos(lam)
+  };
+}
+
+function svgX(x: number, radius = 1): number {
+  return SVG_C + x * SVG_R * radius;
+}
+
+function svgY(y: number, radius = 1): number {
+  return SVG_C - y * SVG_R * radius;
+}
+
+function buildStaticGlobe() {
+  // Pontos de terra, agrupados por brilho (centro mais claro, borda mais suave)
+  const bins: string[][] = [[], [], []];
+  const step = 2.4;
+  for (let lat = -78; lat <= 84; lat += step) {
+    const lonStep = step / Math.max(Math.cos((lat * Math.PI) / 180), 0.2);
+    for (let lon = -180; lon < 180; lon += lonStep) {
+      if (!isLand(lat, lon)) continue;
+      const p = projectStatic(lat, lon);
+      if (p.z <= 0.03) continue;
+      const bin = p.z > 0.55 ? 0 : p.z > 0.25 ? 1 : 2;
+      bins[bin].push(`M${svgX(p.x).toFixed(1)} ${svgY(p.y).toFixed(1)}h0`);
+    }
+  }
+
+  // Arcos entre centros financeiros (grande círculo elevado acima da superfície)
+  const arcs: string[] = [];
+  for (const [a, b] of CORRIDORS) {
+    const hubA = FINANCIAL_HUBS[a];
+    const hubB = FINANCIAL_HUBS[b];
+    const uA = projectStatic(hubA.lat, hubA.lon);
+    const uB = projectStatic(hubB.lat, hubB.lon);
+    const dot = Math.min(1, Math.max(-1, uA.x * uB.x + uA.y * uB.y + uA.z * uB.z));
+    const omega = Math.acos(dot);
+    const sinOmega = Math.sin(omega);
+    if (sinOmega < 1e-4) continue;
+    const peak = 0.04 + (omega / Math.PI) * 0.16;
+    let d = '';
+    let drawing = false;
+    const segments = 48;
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      const wA = Math.sin((1 - t) * omega) / sinOmega;
+      const wB = Math.sin(t * omega) / sinOmega;
+      const dx = uA.x * wA + uB.x * wB;
+      const dy = uA.y * wA + uB.y * wB;
+      const dz = uA.z * wA + uB.z * wB;
+      const len = Math.hypot(dx, dy, dz) || 1;
+      const alt = 1.005 + peak * Math.sin(Math.PI * t);
+      if (dz / len <= 0.04) {
+        drawing = false;
+        continue;
+      }
+      const px = svgX(dx / len, alt).toFixed(1);
+      const py = svgY(dy / len, alt).toFixed(1);
+      d += `${drawing ? 'L' : 'M'}${px} ${py}`;
+      drawing = true;
+    }
+    if (d) arcs.push(d);
+  }
+
+  const hubs = FINANCIAL_HUBS.map((h) => {
+    const p = projectStatic(h.lat, h.lon);
+    return { x: svgX(p.x), y: svgY(p.y), visible: p.z > 0.04, primary: Boolean(h.primary) };
+  }).filter((h) => h.visible);
+
+  return { bins: bins.map((b) => b.join('')), arcs, hubs };
+}
+
+/** Imagem vetorial do globo para navegadores sem WebGL (mesmos continentes, centros e rotas do globo 3D). */
+function StaticGlobe() {
+  const { bins, arcs, hubs } = useMemo(buildStaticGlobe, []);
+
+  return (
+    <svg
+      viewBox="0 0 1000 1000"
+      className="h-full w-full"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <radialGradient id="f4-static-globe-fill" cx="38%" cy="34%" r="75%">
+          <stop offset="0%" stopColor="#13213B" />
+          <stop offset="60%" stopColor="#0B1426" />
+          <stop offset="100%" stopColor="#070B14" />
+        </radialGradient>
+        <radialGradient id="f4-static-globe-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="86%" stopColor="#C9A86A" stopOpacity="0" />
+          <stop offset="94%" stopColor="#C9A86A" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#C9A86A" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx={SVG_C} cy={SVG_C} r={SVG_R * 1.12} fill="url(#f4-static-globe-halo)" />
+      <circle cx={SVG_C} cy={SVG_C} r={SVG_R} fill="url(#f4-static-globe-fill)" stroke="#C9A86A" strokeOpacity="0.28" strokeWidth="1.5" />
+      <g fill="none" strokeLinecap="round">
+        <path d={bins[2]} stroke="#C9A86A" strokeOpacity="0.28" strokeWidth="3" />
+        <path d={bins[1]} stroke="#C9A86A" strokeOpacity="0.5" strokeWidth="3.4" />
+        <path d={bins[0]} stroke="#E3CCA0" strokeOpacity="0.78" strokeWidth="3.8" />
+      </g>
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {arcs.map((d, i) => (
+          <path key={i} d={d} stroke="#C9A86A" strokeOpacity="0.55" strokeWidth="1.6" />
+        ))}
+      </g>
+      <g>
+        {hubs.map((h, i) => (
+          <g key={i}>
+            <circle cx={h.x} cy={h.y} r={h.primary ? 12 : 8} fill="#C9A86A" fillOpacity="0.18" />
+            <circle cx={h.x} cy={h.y} r={h.primary ? 5 : 3.4} fill="#E3CCA0" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 /** Verifica se o navegador consegue criar um contexto WebGL antes de montar o globo. */
 function hasWebGL(): boolean {
   try {
@@ -419,7 +556,7 @@ function hasWebGL(): boolean {
 }
 
 /** Evita que uma falha do globo 3D derrube a página inteira: sem o globo, o restante do site continua funcionando. */
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -427,21 +564,22 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 
   render() {
-    return this.state.failed ? null : this.props.children;
+    return this.state.failed ? this.props.fallback : this.props.children;
   }
 }
 
 export default function HeroScene({ still = false }: { still?: boolean }) {
-  const [supported, setSupported] = useState(false);
+  const [supported, setSupported] = useState<boolean | null>(null);
 
   useEffect(() => {
     setSupported(hasWebGL());
   }, []);
 
-  if (!supported) return null;
+  if (supported === null) return null;
+  if (!supported) return <StaticGlobe />;
 
   return (
-    <SceneBoundary>
+    <SceneBoundary fallback={<StaticGlobe />}>
       <Canvas
         camera={{ position: [0, 0, 6.55], fov: 45 }}
         dpr={[1, 1.85]}

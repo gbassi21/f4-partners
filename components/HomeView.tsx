@@ -6,11 +6,9 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { buildWhatsAppHref, useSiteData } from './SiteDataProvider';
 import { Ambient, Faq, FeatureCard, ProcessLine, Section, SectionHead } from './blocks';
 import {
-  Donut,
   F4Mark,
   Magnetic,
   Reveal,
-  RotatingBadge,
   ServiceDiagram,
   Spot,
   WhatsAppIcon,
@@ -57,11 +55,6 @@ export function HomeView() {
         >
           <Ambient intense />
 
-          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -right-24 -top-24 h-[140%] w-[36%] rotate-[28deg] bg-gradient-to-b from-gold/[0.06] via-gold/[0.02] to-transparent" />
-            <div className="absolute right-[18%] -top-32 h-[140%] w-[16%] rotate-[28deg] border-l border-white/[0.04] bg-gradient-to-b from-white/[0.02] to-transparent" />
-          </div>
-
           <motion.div
             style={{ y: sceneY }}
             className="pointer-events-none absolute inset-0 top-10 opacity-55 lg:left-[30%] lg:opacity-100"
@@ -78,14 +71,12 @@ export function HomeView() {
             style={{ y, opacity: o }}
             className="relative mx-auto flex min-h-[calc(100svh-16px)] max-w-[1320px] flex-col justify-center px-6 pb-14 pt-32 sm:px-10 md:pb-20"
           >
-            <p className="eyebrow mb-5">{h.heroChapeu}</p>
-
             <h1 className="max-w-4xl font-extrabold text-[clamp(2.3rem,5.3vw,5.1rem)] leading-[1.03] tracking-[-0.035em]">
               {h.heroTitulo.split(' ').map((w, i) => (
                 <span
                   key={i}
                   className={`inline-block mr-[.26em] ${
-                    ['visão', 'além', 'fronteiras.'].includes(w.toLowerCase()) ? 'text-gold' : ''
+                    ['além', 'das', 'fronteiras.'].includes(w.toLowerCase()) ? 'text-gold' : ''
                   }`}
                 >
                   {w}
@@ -93,68 +84,27 @@ export function HomeView() {
               ))}
             </h1>
 
-            <p className="mt-6 max-w-2xl text-[19px] font-medium leading-relaxed text-ink/95 md:text-[21px]">
+            <p className="mt-8 max-w-xl text-[18px] leading-[1.7] text-muted md:text-[20px]">
               {h.heroSubtitulo}
             </p>
 
-            <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-muted md:text-[18px]">
-              {h.heroApoio}
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5">
               <Magnetic>
                 <Link href="/agendar" className="btn btn-gold">
                   <span>{h.heroCtaPrincipal}</span>
                   <span aria-hidden>→</span>
                 </Link>
               </Magnetic>
-              <Magnetic>
-                <a href="#como-funciona" className="btn btn-ghost">
-                  <span>{h.heroCtaSecundario}</span>
-                </a>
-              </Magnetic>
-              <div className="ml-3 hidden lg:block">
-                <RotatingBadge text="CLAREZA • VISÃO DE LONGO PRAZO • AUTONOMIA •" className="h-24 w-24" />
-              </div>
+              <a
+                href="#como-funciona"
+                className="inline-flex min-h-[44px] items-center gap-2 text-[16px] font-semibold text-ink/85 underline-offset-8 transition hover:text-gold hover:underline"
+              >
+                <span>{h.heroCtaSecundario}</span>
+                <span aria-hidden>↓</span>
+              </a>
             </div>
 
-            <p className="mt-4 text-[15px] font-medium text-gold/90">{h.heroMicrocopy}</p>
-
-            {/* Cartão flutuante ilustrativo de organização multimoeda */}
-            <div className="absolute bottom-16 right-8 hidden w-[340px] animate-float xl:block">
-              <div className="glass rounded-[24px] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_48px_-16px_rgba(0,0,0,0.8)]">
-                <div className="mb-4 flex items-center justify-between gap-3 text-xs text-muted">
-                  <span>Organização patrimonial (ilustrativo)</span>
-                  <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald/25 bg-emerald/12 px-3 py-1 font-semibold text-emerald">
-                    visão global
-                  </span>
-                </div>
-                <div className="flex items-center gap-5">
-                  <Donut
-                    className="h-24 w-24 shrink-0"
-                    values={[
-                      [45, '#C9A86A'],
-                      [35, '#3b5bd0'],
-                      [20, '#10B981']
-                    ]}
-                  />
-                  <ul className="space-y-2 text-xs text-ink/90">
-                    <li className="flex items-center gap-2">
-                      <i className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#C9A86A]" />
-                      <span>Moeda estrangeira (USD)</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <i className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#3b5bd0]" />
-                      <span>Liquidez e ativos locais</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <i className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#10B981]" />
-                      <span>Proteção e objetivos</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+            <p className="mt-6 text-[14.5px] text-muted">{h.heroMicrocopy}</p>
           </motion.div>
         </section>
       </div>
