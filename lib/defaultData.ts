@@ -352,16 +352,16 @@ export const DEFAULT_SITE_DATA: SiteData = {
       diagramType: 'internacional',
       imagemId: 'photo-1449824913935-59a10b8d2000',
       tituloMenu: 'Diversificação internacional',
-      seoTitulo: 'Diversificação em Dólar: Como Funciona e Quais os Riscos | F4',
+      seoTitulo: 'Dolarização de patrimônio: custos e riscos | F4 Partners',
       seoDescricao:
-        'Entenda custos, riscos cambiais, etapas e aspectos importantes da diversificação internacional com orientação clara da F4 Partners.',
+        'Entenda o que é dolarização de patrimônio, quais custos e riscos considerar e como a F4 Partners orienta esse processo, sem promessa de rentabilidade.',
       chapeu: 'DIVERSIFICAÇÃO INTERNACIONAL',
-      titulo: 'Diversificação internacional: entenda como funciona e quais riscos considerar.',
-      palavraDourada: 'internacional:',
+      titulo: 'Dolarização de patrimônio: entenda como funciona e quais riscos considerar.',
+      palavraDourada: 'patrimônio:',
       subtitulo:
         'Conheça as possibilidades de manter parte do patrimônio em moeda estrangeira, compreendendo custos, oscilações, obrigações e etapas operacionais.',
       aberturaParagrafos: [
-        'Diversificar internacionalmente é uma decisão que exige compreensão.',
+        'A dolarização de patrimônio e a diversificação internacional são decisões que exigem compreensão.',
         'A exposição a outras moedas pode fazer parte de uma estratégia patrimonial, mas não elimina riscos nem garante resultados.',
         'Antes de avançar, é importante entender como funcionam a conversão cambial, as tarifas, os impostos aplicáveis, a liquidez e as regras relacionadas aos ativos mantidos no exterior.',
         'A F4 Partners ajuda você a compreender esses aspectos com clareza, para que possa avaliar as alternativas com autonomia.'
@@ -422,7 +422,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
       ],
       perguntas: [
         [
-          'O que significa diversificar em dólar?',
+          'O que é dolarização de patrimônio (diversificar em dólar)?',
           'Significa manter uma parcela do patrimônio referenciada em dólar norte-americano, de modo que suas reservas não fiquem 100% concentradas em uma única moeda. Não se trata de especulação de curto prazo, mas de organização patrimonial consciente dos riscos.'
         ],
         [
@@ -690,7 +690,7 @@ export const DEFAULT_SITE_DATA: SiteData = {
       diagramType: 'educacao',
       imagemId: 'photo-1497366216548-37526070297c',
       tituloMenu: 'Educação financeira',
-      seoTitulo: 'Educação Financeira para Decisões Mais Conscientes | F4',
+      seoTitulo: 'Educação Financeira para Decisões Mais Conscientes | F4 Partners',
       seoDescricao:
         'Aprenda conceitos financeiros em linguagem clara e desenvolva autonomia para compreender custos, riscos e alternativas.',
       chapeu: 'EDUCAÇÃO FINANCEIRA APLICADA',
