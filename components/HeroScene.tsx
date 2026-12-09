@@ -1,6 +1,6 @@
 'use client';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { COASTLINES, isLand } from '@/lib/worldLand';
 
@@ -408,15 +408,48 @@ function Globe({ still }: { still: boolean }) {
   );
 }
 
+/** Verifica se o navegador consegue criar um contexto WebGL antes de montar o globo. */
+function hasWebGL(): boolean {
+  try {
+    const probe = document.createElement('canvas');
+    return Boolean(probe.getContext('webgl2') || probe.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+/** Evita que uma falha do globo 3D derrube a página inteira: sem o globo, o restante do site continua funcionando. */
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 export default function HeroScene({ still = false }: { still?: boolean }) {
+  const [supported, setSupported] = useState(false);
+
+  useEffect(() => {
+    setSupported(hasWebGL());
+  }, []);
+
+  if (!supported) return null;
+
   return (
-    <Canvas
-      camera={{ position: [0, 0, 6.55], fov: 45 }}
-      dpr={[1, 1.85]}
-      gl={{ alpha: true, antialias: true }}
-      aria-hidden
-    >
-      <Globe still={still} />
-    </Canvas>
+    <SceneBoundary>
+      <Canvas
+        camera={{ position: [0, 0, 6.55], fov: 45 }}
+        dpr={[1, 1.85]}
+        gl={{ alpha: true, antialias: true }}
+        aria-hidden
+      >
+        <Globe still={still} />
+      </Canvas>
+    </SceneBoundary>
   );
 }
