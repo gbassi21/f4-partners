@@ -310,7 +310,10 @@ export function LayoutShell({ children }: { children: ReactNode }) {
                 >
                   <Link
                     href={href}
-                    className="block border-b border-white/10 py-3.5 font-heading text-[19px] font-semibold text-ink transition hover:text-gold"
+                    aria-current={isAtivo(href) ? 'page' : undefined}
+                    className={`block border-b border-white/10 py-3.5 font-heading text-[19px] font-semibold transition hover:text-gold ${
+                      isAtivo(href) ? 'text-gold' : 'text-ink'
+                    }`}
                   >
                     {label}
                   </Link>
