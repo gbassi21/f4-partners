@@ -71,7 +71,7 @@ export function HomeView() {
             style={{ y, opacity: o }}
             className="relative mx-auto flex min-h-[calc(100svh-16px)] max-w-[1320px] flex-col justify-center px-6 pb-14 pt-32 sm:px-10 md:pb-20"
           >
-            <h1 className="max-w-3xl font-extrabold text-[clamp(2.1rem,4.3vw,3.9rem)] leading-[1.06] tracking-[-0.035em]">
+            <h1 className="max-w-[58rem] font-extrabold text-[clamp(2rem,3.5vw,3.1rem)] leading-[1.08] tracking-[-0.03em]">
               {h.heroTitulo.split(' ').map((w, i, arr) => (
                 <Fragment key={i}>
                   <span
@@ -86,11 +86,11 @@ export function HomeView() {
               ))}
             </h1>
 
-            <p className="mt-8 max-w-xl text-[18px] leading-[1.7] text-muted md:text-[20px]">
+            <p className="mt-5 max-w-2xl text-[17px] leading-[1.6] text-muted md:text-[18px]">
               {h.heroSubtitulo}
             </p>
 
-            <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
               <Magnetic>
                 <Link href="/agendar" className="btn btn-gold">
                   <span>{h.heroCtaPrincipal}</span>
