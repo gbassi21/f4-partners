@@ -69,7 +69,7 @@ export function HomeView() {
 
           <motion.div
             style={{ y, opacity: o }}
-            className="relative mx-auto flex min-h-[calc(100svh-16px)] max-w-[1320px] flex-col justify-center px-6 pb-14 pt-32 sm:px-10 md:pb-20"
+            className="relative mx-auto flex min-h-[calc(100svh-16px)] max-w-[1320px] flex-col justify-center px-6 pb-14 pt-32 sm:px-10 md:justify-end md:pb-[13vh]"
           >
             <h1 className="max-w-[58rem] font-extrabold text-[clamp(2rem,3.5vw,3.1rem)] leading-[1.08] tracking-[-0.03em]">
               {h.heroTitulo.split(' ').map((w, i, arr) => (
