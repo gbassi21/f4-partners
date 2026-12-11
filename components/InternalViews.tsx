@@ -278,11 +278,13 @@ export function AgendarView() {
   const [aceiteLgpd, setAceiteLgpd] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
+  const [falhaEnvio, setFalhaEnvio] = useState(false);
   const [protocolo, setProtocolo] = useState('');
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErro('');
+    setFalhaEnvio(false);
     if (!nome.trim() || !whatsapp.trim() || !email.trim()) {
       setErro('Por favor, preencha os campos obrigatórios (nome, WhatsApp e e-mail) para enviarmos a confirmação.');
       return;
@@ -297,27 +299,32 @@ export function AgendarView() {
 
     try {
       const chaveWeb3 = cfg.emailRecebimentoWeb3Forms?.trim();
-      if (chaveWeb3) {
-        await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            access_key: chaveWeb3,
-            subject: `[F4 Partners] Conversa inicial (${codigo}) — ${nome}`,
-            from_name: 'Site F4 Partners',
-            protocolo: codigo,
-            nome,
-            whatsapp,
-            email,
-            melhor_horario: melhorHorario,
-            tema_inicial: duvidaOpcional || 'Não informado',
-            consentimento_lgpd: 'Aceito na página /agendar'
-          })
-        });
-      }
+      if (!chaveWeb3) throw new Error('Envio por e-mail não configurado');
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: chaveWeb3,
+          subject: `[F4 Partners] Conversa inicial (${codigo}) — ${nome}`,
+          from_name: 'Site F4 Partners',
+          protocolo: codigo,
+          nome,
+          whatsapp,
+          email,
+          melhor_horario: melhorHorario,
+          tema_inicial: duvidaOpcional || 'Não informado',
+          consentimento_lgpd: 'Aceito na página /agendar'
+        })
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) throw new Error('Falha no envio');
       setProtocolo(codigo);
-    } catch {
-      setProtocolo(codigo);
+    } catch (falha) {
+      console.error('[Agendar] Solicitação não enviada:', falha);
+      setFalhaEnvio(true);
+      setErro(
+        'Não conseguimos enviar sua solicitação agora. Seus dados continuam preenchidos: tente de novo em instantes ou fale com a equipe pelo WhatsApp.'
+      );
     } finally {
       setEnviando(false);
     }
@@ -547,7 +554,18 @@ export function AgendarView() {
                         role="alert"
                         className="rounded-xl border border-red-400/40 bg-red-950/50 p-4 text-[15.5px] text-red-200"
                       >
-                        {erro}
+                        <p>{erro}</p>
+                        {falhaEnvio && (
+                          <a
+                            href={buildWhatsAppHref(cfg.whatsappNumero, cfg.whatsappMensagem)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 inline-flex min-h-[44px] items-center gap-2 font-semibold text-white underline underline-offset-4"
+                          >
+                            <WhatsAppIcon />
+                            <span>Falar pelo WhatsApp</span>
+                          </a>
+                        )}
                       </div>
                     )}
 
