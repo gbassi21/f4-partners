@@ -225,3 +225,19 @@ body::-webkit-scrollbar {
   ol > li[class~="gap-6"] { gap: 1rem; }
   ol[class~="space-y-11"] > li { margin-bottom: 1.75rem; }
 }
+
+/* Revisão mobile: aviso de cookies compacto, áreas de toque e formulário primeiro */
+@media (max-width: 639px) {
+  div[class*="z-[75]"][class*="bottom-3"] { padding: 1rem; }
+  div[class*="z-[75]"][class*="bottom-3"] > div { gap: .75rem; }
+  div[class*="z-[75]"][class*="bottom-3"] p { font-size: 14px; line-height: 1.5; }
+  div[class*="z-[75]"][class*="bottom-3"] div:has(> button) { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: .5rem; }
+  div[class*="z-[75]"][class*="bottom-3"] button { padding-inline: .75rem; }
+  header div.origin-left > a { min-height: 44px; }
+  footer li a,
+  footer div[class*="border-t"] a { display: inline-flex; align-items: center; min-height: 44px; }
+  footer { padding-bottom: 5.5rem; }
+}
+@media (max-width: 1023px) {
+  .grid:has(> div > div > form) > div:has(form) { order: -1; }
+}
