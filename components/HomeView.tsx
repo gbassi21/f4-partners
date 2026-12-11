@@ -106,7 +106,7 @@ export function HomeView() {
               </a>
             </div>
 
-            <p className="mt-6 text-[14.5px] text-muted">{h.heroMicrocopy}</p>
+            {h.heroMicrocopy ? <p className="mt-6 text-[14.5px] text-muted">{h.heroMicrocopy}</p> : null}
           </motion.div>
         </section>
       </div>
