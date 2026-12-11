@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { buildWhatsAppHref, useSiteData } from './SiteDataProvider';
 import { Ambient, Faq, FeatureCard, ProcessLine, Section, SectionHead } from './blocks';
@@ -72,15 +72,17 @@ export function HomeView() {
             className="relative mx-auto flex min-h-[calc(100svh-16px)] max-w-[1320px] flex-col justify-center px-6 pb-14 pt-32 sm:px-10 md:pb-20"
           >
             <h1 className="max-w-3xl font-extrabold text-[clamp(2.1rem,4.3vw,3.9rem)] leading-[1.06] tracking-[-0.035em]">
-              {h.heroTitulo.split(' ').map((w, i) => (
-                <span
-                  key={i}
-                  className={`inline-block mr-[.26em] ${
-                    ['além', 'das', 'fronteiras.'].includes(w.toLowerCase()) ? 'text-gold' : ''
-                  }`}
-                >
-                  {w}
-                </span>
+              {h.heroTitulo.split(' ').map((w, i, arr) => (
+                <Fragment key={i}>
+                  <span
+                    className={`inline-block ${
+                      ['além', 'das', 'fronteiras.'].includes(w.toLowerCase()) ? 'text-gold' : ''
+                    }`}
+                  >
+                    {w}
+                  </span>
+                  {i < arr.length - 1 ? ' ' : null}
+                </Fragment>
               ))}
             </h1>
 
