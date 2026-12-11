@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
@@ -530,7 +530,8 @@ export function SplitHeading({
   return (
     <Tag ref={ref} aria-label={text} className={className}>
       {words.map((w, i) => (
-        <span key={i} aria-hidden className="inline-block overflow-hidden align-bottom pb-[.14em] -mb-[.14em] mr-[.26em]">
+        <Fragment key={i}>
+        <span aria-hidden className="inline-block overflow-hidden align-bottom pb-[.14em] -mb-[.14em]">
           <motion.span
             className={`inline-block ${goldWords.some((gw) => w.toLowerCase().includes(gw.toLowerCase())) ? 'text-gold' : ''}`}
             initial={reduce ? false : { y: '105%' }}
@@ -540,6 +541,8 @@ export function SplitHeading({
             {w}
           </motion.span>
         </span>
+          {i < words.length - 1 ? ' ' : null}
+        </Fragment>
       ))}
     </Tag>
   );
@@ -552,9 +555,12 @@ export function WordsLit({ text, className = '' }: { text: string; className?: s
   return (
     <h2 ref={ref} className={className}>
       {words.map((w, i) => (
-        <LitWord key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
+        <Fragment key={i}>
+          <LitWord progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
           {w}
         </LitWord>
+          {i < words.length - 1 ? ' ' : null}
+        </Fragment>
       ))}
     </h2>
   );
@@ -571,8 +577,8 @@ function LitWord({
 }) {
   const opacity = useTransform(progress, range, [0.22, 1]);
   return (
-    <motion.span style={{ opacity }} className="inline-block mr-[.26em]">
-      {children}
+    <motion.span style={{ opacity }} className="inline-block">
+{children}
     </motion.span>
   );
 }
