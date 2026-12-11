@@ -475,6 +475,12 @@ export function FloatingWhatsApp() {
       }`}
     >
       <F4Mark idPrefix="fab-f4" className="h-[26px] w-auto" />
+      <span
+        aria-hidden="true"
+        className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full border-2 border-[#070B14] bg-[#25D366] text-white"
+      >
+        <WhatsAppIcon className="h-3.5 w-3.5" />
+      </span>
       <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-bold opacity-0 transition-all duration-[450ms] [transition-timing-function:cubic-bezier(0.2,0.7,0.2,1)] group-hover:ml-2.5 group-hover:mr-1.5 group-hover:max-w-[260px] group-hover:opacity-100">
         {data.config.textoBotaoWhatsapp}
       </span>
