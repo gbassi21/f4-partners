@@ -142,6 +142,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
           >
             <Link
               href="/"
+              aria-current={isAtivo('/') ? 'page' : undefined}
               className={`whitespace-nowrap py-1.5 transition-colors hover:text-gold ${
                 isAtivo('/') ? 'text-gold' : 'text-ink'
               }`}
@@ -151,6 +152,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
 
             <Link
               href="/dolarizacao"
+              aria-current={isAtivo('/dolarizacao') ? 'page' : undefined}
               className={`whitespace-nowrap py-1.5 transition-colors hover:text-gold ${
                 isAtivo('/dolarizacao') ? 'text-gold' : 'text-ink'
               }`}
@@ -167,6 +169,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
 
             <Link
               href="/sobre"
+              aria-current={isAtivo('/sobre') ? 'page' : undefined}
               className={`whitespace-nowrap py-1.5 transition-colors hover:text-gold ${
                 isAtivo('/sobre') ? 'text-gold' : 'text-ink'
               }`}
