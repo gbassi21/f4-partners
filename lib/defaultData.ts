@@ -143,12 +143,12 @@ export const DEFAULT_SITE_DATA: SiteData = {
     heroChapeu: 'ORIENTAÇÃO PATRIMONIAL E EDUCAÇÃO FINANCEIRA',
     heroTitulo: 'Seu patrimônio merece uma visão além das fronteiras.',
     heroSubtitulo:
-      'Entenda como diversificar parte do seu patrimônio internacionalmente, com orientação clara, compreensão dos riscos e acompanhamento em cada etapa.',
+      'Diversificação internacional do patrimônio, com orientação clara e acompanhamento em cada etapa.',
     heroApoio:
       'A F4 Partners transforma assuntos financeiros complexos em decisões mais compreensíveis. Você aprende, avalia as possibilidades e mantém o controle das suas escolhas.',
-    heroCtaPrincipal: 'Agendar uma conversa inicial',
+    heroCtaPrincipal: 'Agendar conversa gratuita (20 min)',
     heroCtaSecundario: 'Entender como funciona',
-    heroMicrocopy: 'Conversa inicial de 20 minutos, sem custo e sem compromisso.',
+    heroMicrocopy: '',
     ideiaCentralMarca:
       'Patrimônio se constrói com tempo. Decisões patrimoniais merecem clareza, visão de longo prazo e autonomia.',
 
